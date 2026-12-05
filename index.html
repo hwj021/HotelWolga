@@ -62,6 +62,9 @@ h1{font-size:2.6rem;margin:.1em 0;color:var(--rd)}h2{margin:.1em 0 .5em}.rule{bo
 #psy{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.92) 115%)}
 h1.tt{text-shadow:0 0 18px #c0322a88;letter-spacing:.05em;animation:flk 7s infinite}
 @keyframes flk{0%,90%,100%{opacity:1}91%{opacity:.35}92%{opacity:1}95%{opacity:.55}96%{opacity:1}}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 120%)}
+#grain{position:fixed;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:3;opacity:.1;mix-blend-mode:overlay;animation:gr .5s steps(5) infinite}
+@keyframes gr{0%{transform:translate(0,0)}20%{transform:translate(-8%,6%)}40%{transform:translate(7%,-9%)}60%{transform:translate(-5%,-4%)}80%{transform:translate(9%,8%)}100%{transform:translate(0,0)}}
 /* Jumpscare Flash */
 .scare-flash::after {
   content: ''; position: fixed; inset: 0;
@@ -77,7 +80,7 @@ h1.tt{text-shadow:0 0 18px #c0322a88;letter-spacing:.05em;animation:flk 7s infin
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas><div id="psy"></div>
+<canvas id="cv"></canvas><div id="psy"></div><div id="vig"></div><div id="grain"></div>
 <div id="hud" hidden><div id="xh"></div><div id="pr"></div><div id="tst"></div>
 <header id="top">
   <b id="hn"></b>
@@ -102,7 +105,7 @@ h1.tt{text-shadow:0 0 18px #c0322a88;letter-spacing:.05em;animation:flk 7s infin
   <div class="hide-tip">Naciśnij <b>K</b> aby ukryć</div>
 </div>
 
-<div id="pcP" class="pnl"></div><div id="dkP" class="pnl"></div><div id="dlgP" class="pnl"></div><div id="ov"></div>
+<div id="pcP" class="pnl"></div><div id="dkP" class="pnl"></div><div id="dlgP" class="pnl"></div><div id="diaP" class="pnl"></div><div id="ov"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -126,50 +129,49 @@ const TUT=[
  '✅ Decyzję podejmujesz na komputerze. Wpuszczenie potwora kończy grę. Jedna zasada hotelu kłamie. Po czterech gościach połóż się spać na łóżku w schronie, aby rozpocząć kolejną noc.'
 ];
 
-const DLG = {
-  greet: [
-    "Dobry wieczór. Straszny mróz dziś w nocy.","Dobry wieczór. Mam nadzieję, że zdążyłem przed zamiecią.","Dobry wieczór. Pociąg spóźnił się trzy godziny.","Witam. Brr, ale zimno.","Dobry wieczór. Wreszcie jakieś światło w oknach.","Dobry wieczór. Jestem umówiony na dzisiejszą noc.","Witam. To tu, prawda? Hotel Wołga?","Dobry wieczór. Mam nadzieję, że macie wolny pokój.","Dzień dobry. Strasznie tu u was cicho.","Witam serdecznie. Widać, że nie jestem tu pierwszy tej nocy.","Dobry wieczór. To ja, z rezerwacją.","Dobry wieczór. Czy mogę się zameldować?","Witam. Chyba się zgubiłem po drodze.","Dobry wieczór. Zamarzłbym, gdyby nie wasze światło.","Dobry wieczór. Nie spodziewałem się tu nikogo o tej porze.","Dobry wieczór. Dawno nie widziałem żywej duszy.","Witam. Co to za miejsce, u diabła?","Dobry wieczór. Długa droga za mną. Liczę na łóżko.","Dobry wieczór. Macie tu może coś ciepłego do picia?","Dobry wieczór. Pociąg nie przyjechał, więc szedłem pieszo.","Dobry wieczór. Co za noc, proszę pana. Co za noc.","Witam. Niech pan nie pyta, jak ja tu dotarłem.","Dobry wieczór. Nareszcie cywilizacja.","Witam. Myślałem, że ta droga nie ma końca.","Dobry wieczór. Nawet wilki już śpią, a ja nie."
-  ],
-  journey_m: [
-    "Z Irkucka. Trzy dni w pociągu, a potem jeszcze autobus.","Niedaleko, z Nowosybirska. Ale zima wszędzie taka sama.","Z Leningradu, jeśli to pana interesuje. Interesuje?","Nie pamiętam dokładnie. Dużo dróg, mało sensu.","Z południa. Myślałem, że będzie cieplej. Myliłem się.","Z Moskwy. Właściwie to z pociągu, który utknął w śniegu.","Z Kijowa. Nie pytajcie o szczegóły, to długa historia.","Z okolic. Wsiadłem w pierwszy pociąg jadący na wschód.","Z bardzo daleka. Dłużej niż myślałem.","Z Tomska. Znacie Tomsk? Chyba nie.","Z Omska. Pociąg spóźniony, ale dojechałem.","Nie znam nazwy. Miasteczko gdzieś po drodze.","Z Kazania. Gorąco tam, zimno tu.","Z Władywostoku. Długa droga, kolego.","Z Irkucka. Pociąg, potem koń, potem pieszo.","Z Krasnojarska. Prawie mnie zasypało po drodze.","Z Uralu. Gdzieś z gór, nie pytajcie gdzie.","Z Rostowa. Ale to nieistotne, jestem tu.","Z Brześcia. Daleko, ale nie aż tak jak myślałem.","Z Archangielska. Tam przynajmniej mróz suchy."
-  ],
-  journey_f: [
-    "Z Irkucka. Trzy dni w pociągu, a potem jeszcze autobus.","Niedaleko, z Nowosybirska. Ale zima wszędzie taka sama.","Z Leningradu, jeśli to pana interesuje. Interesuje?","Nie pamiętam dokładnie. Dużo dróg, mało sensu.","Z południa. Myślałam, że będzie cieplej. Myliłam się.","Z Moskwy. Właściwie to z pociągu, który utknął w śniegu.","Z Kijowa. Nie pytajcie o szczegóły, to długa historia.","Z okolic. Wsiadłam w pierwszy pociąg jadący na wschód.","Z bardzo daleka. Dłużej niż myślałam.","Z Tomska. Znacie Tomsk? Chyba nie.","Z Omska. Pociąg spóźniony, ale dojechałam.","Nie znam nazwy. Miasteczko gdzieś po drodze.","Z Kazania. Gorąco tam, zimno tu.","Z Władywostoku. Długa droga, kolego.","Z Irkucka. Pociąg, potem koń, potem pieszo.","Z Krasnojarska. Prawie mnie zasypało po drodze.","Z Uralu. Gdzieś z gór, nie pytajcie gdzie.","Z Rostowa. Ale to nieistotne, jestem tu.","Z Brześcia. Daleko, ale nie aż tak jak myślałam.","Z Archangielska. Tam przynajmniej mróz suchy."
-  ],
-  journey_cold: [
-    "Z Irkucka. Mróz? Jaki mróz? Nie zauważyłem.","Ach, zimno, tak... no tak, zimno. Zdecydowanie.","Z daleka. Nie, nie jest mi zimno. Dlaczego miałoby być?","Przyjemna pogoda, prawda? Taka rześka.","Mróz? Szczerze mówiąc, nawet go nie czuję.","Płaszcz wystarczy. Ciepły. Wszystko w porządku.","Zimno, jak to zimno. Normalnie, proszę pana.","Tu? Nawet przyjemnie, jeśli mam być szczery.","Pociąg, śnieg, wiatr... ale nie odczuwam tego specjalnie.","Odzież mam odpowiednią. Niech się pan nie martwi.","Właściwie... miło jest wyjść na taki ziąb. Orzeźwia.","Zawsze lubiłem zimę. Od dziecka. Naprawdę."
-  ],
-  journey_breath: [
-    "Z Irkucka. Zimno. Oj, zimno. Brr. Straszny ten mróz.","Długa droga. Pociąg, śnieg... ech, i jeszcze ten ziąb.","Wie pan, w takim zimnie to się nawet mówić nie chce.","Z daleka. Wierz mi, droga była mordercza. Ten mróz...","Mróz trzaskający. Wprost nie do wytrzymania. Brr.","Z Nowosybirska. Długa droga, straszny mróz. Straszny."
-  ],
-  docs_honest: [
-    "Wszystko w porządku. Dowód, rezerwacja, karta. Proszę.","Naturalnie. Powinno być wszystko, sprawdzałem trzy razy.","Oczywiście. Wszystko w teczce, poukładane.","Tak, wszystko jest. Nawet pieczątka, widzi pan?","Dokumenty? Proszę bardzo. Wszystko zgodnie z prawem.","Oczywiście, proszę. Wszystko jest, jak być powinno.","Wszystko gotowe. Papiery, podpis, pieczątka.","Tak, wszystko w porządku. Mogę iść?","Mam wszystko. Nie lubię nieporządku w papierach.","Wszystko w jak najlepszym porządku, zapewniam.","Dokumenty są kompletne. Zawsze dbam o formalności.","Wszystko się zgadza, sprawdzałem dwa razy.","Pewnie. Wszystko na swoim miejscu, jak w zegarku.","Wszystko jest w porządku. Nic dodać, nic ująć.","Dokumenty są w porządku. Zawsze są.","Tak. Wszystkie trzy dokumenty. Komplet.","Papierologia, ale wszystko gotowe. Proszę.","Naturalnie. Rezerwacja, dowód, karta. Standard."
-  ],
-  docs_bad: [
-    "Co? A, tak, dokumenty... Chyba wszystko jest w porządku. Chyba.","No, powinno być... Ta nowa karta meldunkowa to jakiś absurd.","Dokumenty? Yyy... tak, oczywiście. Wszystko. Chyba.","A tak, tak... Wszystko. Wszystko jest. Tak mi się wydaje.","Nie rozumiem tego pytania. Dokumenty są... są.","Tak, oczywiście... Proszę nie patrzeć tak na mnie.","Ech... tak, tak. Coś tam może być nie tak, ale to nic.","Wie pan, te wasze formularze... To skandal. Ale wszystko jest.","Wszystko? Yyy... tak. Chyba. Niech pan sam sprawdzi.","Tak, proszę pana. Wszystko. Niech pan nie... nie patrzy tak.","No cóż... To znaczy... Powinno być. Tak. Powinno.","Dokumenty... Tak, oczywiście. Wszystko jest... w porządku.","A bo to... a bo to... Nic. Wszystko. Nic nie jest nie tak.","Sprawdzałem. Wszystko. Chyba. Może. Tak.","Nie, nie, wszystko w porządku. Tylko... nie patrz tak.","Ech, ta biurokracja. Wszystko jest. Na pewno. Chyba.","Tak. Nie. Tak. Wszystko jest... w porządku. Tak.","Dokumenty... już ja wiem, co tam jest. Ale wszystko gra."
-  ],
-  weather: [
-    "Straszny mróz. Dobrze, że w środku jest ciepło.","Zima w tym roku sroga. Nie pamiętam takiej.","Mróz trzaskający. Nawet wilki siedzą w norach.","W taką pogodę tylko siedzieć przy piecu.","Zimno. I jeszcze ten wiatr od wschodu.","Strasznie. Kiedyś były takie zimy, ale teraz... cóż.","Mrówki by zamarzły. Nawet one.","Zima jak zima. Na Syberii to normalne.","Wieje od strony rzeki. Zawsze wieje.","Trzaskający mróz. Dobrze, że mamy dach nad głową.","Mróz taki, że drzewa strzelają w lesie.","Na dworze minus trzydzieści. W środku plus piętnaście. Różnica.","Ziąb jak diabli. Współczuję tym, co nie mają dachu.","Zima. Prawdziwa syberyjska zima.","Aż dziw, że jeszcze nikt nie zamarzł na tej drodze.","Kiedyś to były zimy. Teraz to już nie to samo.","W taki mróz nawet radio nie chce działać.","Mróz. Śnieg. Wszędzie śnieg. Białe piekło."
-  ],
-  weather_teeth: [
-    "Straszny mróz... — uśmiecha się szeroko. Bardzo szeroko.","Zimno, oj zimno. — uśmiech nie schodzi mu z twarzy.","Brr. Zimno. — ale jego uśmiech mówi coś innego.","Mróz jak diabli... — zęby błyszczą w świetle lampy.","Zimno. Chyba. — uśmiecha się, jakby to było zabawne.","Straszny mróz. — uśmiech odsłania wszystkie zęby naraz.","Trzaskający mróz... — uśmiecha się, jakby nic go to nie obchodziło."
-  ],
-  weather_cloth: [
-    "Straszny mróz... Ale cóż, płaszcz mam ciepły.","Wie pan, wcale mi nie zimno. Odzież robi swoje.","Mróz? Jaki mróz? Ach, ten. No tak, mróz.","Zimno, owszem. Chociaż... nawet tego nie czuję.","Przyjemna pogoda. Rześka. Naprawdę.","Mróz trzaskający. Ale miło się oddycha.","Ziąb. No tak. Ziąb. Ale przyjemnie."
-  ],
-  weather_breath: [
-    "Straszny mróz. — mówi, ale para z ust nie leci.","Zimno. Bardzo. — i nic, zupełnie nic z ust.","Mróz jak diabli. — a oddech jakby nie istniał.","Trzaskający mróz. — z ust nie wydobywa się ani jedna smuga pary.","Ziąb. — mówi, a jego usta pozostają dziwnie czyste, bez pary.","Strasznie zimno. — tylko że nic z tego nie widać."
-  ],
-  hotel: [
-    "Cichy hotel. Nawet za bardzo.","Ładny. Stary, ale ładny. Ma duszę.","Zimny. Piec nie grzeje, co?","Przytulny. Jak na taki koniec świata.","Widziałem w lobby coś dziwnego. Ale może mi się wydawało.","Ten hotel pamięta więcej, niż myśli.","Stary budynek. Dobre mury. Solidne.","Cicho tu. Bardzo cicho. Nie słychać nawet wiatru.","Dziwne miejsce. Ale spokojne.","Macie tu ładne lustro. Ktoś w nim bywa?","Nie mogę narzekać. Wszystko jak trzeba.","Typowy hotel na końcu świata. Jak z bajki.","Ciepło, cicho, bezpiecznie. Czego chcieć więcej?","Trochę tu... duszno. Ale to chyba dlatego, że zimno.","Kiedyś to był piękny hotel. Widać.","Wystrój z innej epoki. Ale to ma swój urok.","Lustro w lobby... ciekawe. Bardzo ciekawe.","Ktoś tu jeszcze pracuje o tej porze? Odważnie.","Jak tu trafić, żeby tu trafić? Sztuka."
-  ],
-  hotel_teeth: [
-    "Cichy hotel. — uśmiecha się, a zęby błyszczą w świetle.","Ładny. — uśmiech szeroki, zbyt szeroki jak na taki hotel.","Przytulny. — uśmiecha się, jakby wiedział coś, czego ty nie wiesz.","Spokojny. — mówi to z uśmiechem, który nie pasuje do słów.","Stary budynek. — uśmiech nie schodzi mu z twarzy.","Dobry hotel. — zęby lśnią w blasku lampy.","Wystrój z innej epoki. — a uśmiech jak z innego świata."
-  ],
-  hotel_cloth: [
-    "Cichy hotel. I ciepły. Bardzo ciepły.","Ładny. Przytulny. Nawet nie czuję zimna.","Zimny? Nie, wcale. Wręcz przeciwnie.","Stary budynek, ale ciepły. Mury robią swoje.","Spokojne miejsce. Ciepłe. Jak lubię."
-  ]
-};
+const DLG={
+ journey_cold:['Mróz? Nie zauważył{em|am}.','Zimno? Chyba nie czuję.','Płaszcz mi wystarcza. Naprawdę.','Z daleka. Zimno? Skąd.','Lubię zimę. Zawsze lubił{em|am}.'],
+ journey_breath:['Z daleka. Ale zimno, brr!','Długa droga. Ten mróz, ojej.','Okropny ziąb. Okropny!','Zimno! Strasznie zimno! Brr.'],
+ docs_honest:['Proszę. Wszystko w porządku.','Komplet. Sprawdzał{em|am} trzy razy.','Dowód, rezerwacja, karta. Proszę.','Wszystko jak trzeba.','Papiery w ordynku.','Proszę się nie obawiać.','Tak, wszystko jest.','Dokumenty zawsze mam przy sobie.'],
+ docs_bad:['Dokumenty? Tak, tak… chyba.','Wszystko jest. Niech pan tak nie patrzy.','Proszę sprawdzić sam. Spieszę się.','Biurokracja. Wszystko się zgadza. Prawie.','Tak. Nie. Tak. W porządku.','Ktoś mi je wypełnił. Nie pamiętam kto.','Hm. Chyba coś się pomyliło. Ale nie ja.'],
+ weather_teeth:['Mróz… — uśmiecha się za szeroko.','— uśmiech nie schodzi mu z twarzy.','Zimno. — zęby lśnią w świetle lampy.','Brr. — a uśmiech mówi coś innego.','Mróz jak diabli. — pokazuje wszystkie zęby.'],
+ weather_cloth:['Mróz? Płaszcz mam ciepły.','Wcale mi nie zimno.','Mróz? Ach, ten. Tak.','Przyjemna pogoda. Rześka.','Ziąb. No tak. Ziąb.'],
+ weather_breath:['Zimno! — ale para z ust nie leci.','Mróz. — usta suche, bez pary.','Straszny ziąb. — nic nie paruje.','Brr. — oddech jakby nie istniał.'],
+ hotel_teeth:['Cichy. — uśmiech aż za szeroki.','Ładny. — zęby błyszczą w lampie.','Przytulny. — uśmiecha się, jakby coś wiedział.','Spokojny. — uśmiech nie pasuje do słów.'],
+ hotel_cloth:['Ciepły. Bardzo ciepły.','Przytulnie. Nawet nie czuję zimna.','Zimny? Wręcz przeciwnie.','Dobre mury. Ciepłe.']};
+const PERS=[
+ {id:'a',t:'konduktor',g:['Wieczór. Semafory zamarzły.','Dobry wieczór. Konduktor, trzydzieści lat.'],
+  j:['Pociąg stanął w polu. Posz{edłem|łam} pieszo.','Z toru. Lokomotywa zamarzła.','Sz{edłem|łam} za latarniami. Gasły po kolei.'],
+  h:['Znam to miejsce. Arkadij tu pracował, prawda?','Stary hotel. Lepszy niż wagon.','Cicho tu. Za cicho jak na kolej.'],
+  w:['Minus trzydzieści. Szyny śpiewają.','Taki mróz łamie szyny.','Na torach nie ma ludzi. Dziwne.']},
+ {id:'b',t:'lekarz',g:['Dobry wieczór. Nocny dyżur? Znam to.','Wieczór. To nie jest zaraźliwe, proszę się nie bać.'],
+  j:['Do chorego. Nie zdążył{em|am}.','Z wioski. Dziwne choroby ostatnio.','Z miasta. Wezwano mnie, numer był zły.'],
+  h:['Wilgoć w ścianach. Szkodzi na płuca.','Niezdrowo tu. Ale cieplej niż na dworze.','Piękne lustro. Radzę nie patrzeć za długo.'],
+  w:['Odmrożenia murowane. Ma pan rękawice?','Mróz zabija po cichu.','Zimno leczy. I zabija.']},
+ {id:'c',t:'komiwojażer',g:['Dobry wieczór! Zegarki, zegary, cuda!','Wieczór. Mogę coś panu sprzedać?'],
+  j:['Z handlu. Nikt nie kupuje, wszyscy stoją.','Od wschodu. Sprzedaję zegarki.','Z Moskwy. Walizka lżejsza niż dusza.'],
+  h:['Ten zegar na ścianie stoi. Mogę naprawić.','Ładnie. Szkoda, że czas tu stoi.','Za dobry hotel. Podejrzanie dobry.'],
+  w:['Mróz zatrzymuje zegarki. Dosłownie.','Idealna pogoda. Na nic.','Minus trzydzieści, a ja w półbutach.']},
+ {id:'d',t:'staruszek',g:['Dobry wieczór, dziecko.','Wieczór. Kości czują burzę.'],
+  j:['Do córki. Chyba. Nie pamiętam adresu.','Ze wsi. Wszyscy już wyjechali.','Z cmentarza. Odwiedzał{em|am} bliskich.'],
+  h:['Pamiętam ten hotel jeszcze za cara.','Kiedyś grała tu orkiestra. Dziwne.','Dobre miejsce. Nie wszystko tu jest żywe.'],
+  w:['Taki mróz był w czterdziestym pierwszym.','Znosił{em|am} gorsze.','Śnieg wszystko pamięta.']},
+ {id:'e',t:'geolog',g:['Dobry wieczór! Szukam noclegu.','Wieczór. Pan też nie śpi?'],
+  j:['Z wyprawy na lodowiec. Wróci{łem|łam} sam{|a}.','Z uniwersytetu. Autobus nie jedzie.','Z tajgi. Mapa kłamie.'],
+  h:['Ciekawa architektura. Lustro jest za nowe.','Można zostać do rana?','Cicho tu. Za cicho.'],
+  w:['Na lodowcu było cieplej.','Termometr pękł o piątej.','Mróz idealny do badań.']},
+ {id:'f',t:'wojskowy',g:['Wieczór. Nocleg, bez pytań.','Dobry wieczór. Cicho dziś w okolicy.'],
+  j:['Z garnizonu. Rozkaz.','Z patrolu. Nic nie widział{em|am}.','Nie mogę mówić. Ale z północy.'],
+  h:['Czysto. Podejrzanie czysto.','Gdzie jest schron? Zawsze pytam o schron.','Dobry punkt obserwacyjny.'],
+  w:['Mróz to nic. Gorsze rzeczy chodzą w nocy.','Minus trzydzieści. Normalne.','Zimno jak w bunkrze.']},
+ {id:'g',t:'muzyk',g:['Dobry wieczór. Zagrać coś na powitanie?','Wieczór. Instrument zamarzł, ale głos nie.'],
+  j:['Z koncertu, którego nie było.','Grał{em|am} w pociągu. Pasażerowie wysiedli.','Z bardzo daleka.'],
+  h:['Echo tu odpowiada za późno.','Ktoś tu nuci w nocy. Nie ja.','Ładna kanapa. Ktoś na niej siedział.'],
+  w:['Struny pękają od mrozu.','Cisza aż dzwoni.','Wiatr gra w tonacji d-moll.']}];
+const PX={id:'x',t:'…',g:['Dobry wieczór, Pawle. A może to ja stoję tam, gdzie ty.'],
+ j:['Stąd. Zawsze byłem stąd.'],h:['Znam każdy kąt. Stałem tu już kiedyś.'],w:['Mróz? Nie czuję niczego.']};
+function persona(g){if(g.x)return PX;const h=(g.fn+g.sn).split('').reduce((a,c)=>a+c.charCodeAt(0),0);return PERS[h%PERS.length]}
+const fm=(t,f)=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,a,b)=>f?b:a);
 
 function pickLine(pool, cat) {
   if (!pool || !pool.length) return '';
@@ -186,28 +188,13 @@ function pickLine(pool, cat) {
   return pick;
 }
 
-function getReply(g, topic) {
-  if (topic === 'journey') {
-    if (g.sg.includes('cloth')) return pickLine(DLG.journey_cold, 'journey_cold');
-    if (g.sg.includes('breath')) return pickLine(DLG.journey_breath, 'journey_breath');
-    return pickLine(g.f ? DLG.journey_f : DLG.journey_m, g.f ? 'journey_f' : 'journey_m');
-  }
-  if (topic === 'docs') {
-    return pickLine(g.bad ? DLG.docs_bad : DLG.docs_honest, g.bad ? 'docs_bad' : 'docs_honest');
-  }
-  if (topic === 'weather') {
-    if (g.sg.includes('teeth')) return pickLine(DLG.weather_teeth, 'weather_teeth');
-    if (g.sg.includes('cloth')) return pickLine(DLG.weather_cloth, 'weather_cloth');
-    if (g.sg.includes('breath')) return pickLine(DLG.weather_breath, 'weather_breath');
-    return pickLine(DLG.weather, 'weather');
-  }
-  if (topic === 'hotel') {
-    if (g.sg.includes('teeth')) return pickLine(DLG.hotel_teeth, 'hotel_teeth');
-    if (g.sg.includes('cloth')) return pickLine(DLG.hotel_cloth, 'hotel_cloth');
-    return pickLine(DLG.hotel, 'hotel');
-  }
-  return '';
-}
+function getReply(g,topic){
+  const P=persona(g),pk=(pool,cat)=>fm(pickLine(pool,cat),g.f),sg=g.sg;
+  if(topic==='journey'){if(sg.includes('cloth'))return pk(DLG.journey_cold,'jc');if(sg.includes('breath'))return pk(DLG.journey_breath,'jb');return pk(P.j,'j'+P.id)}
+  if(topic==='docs')return pk(g.bad?DLG.docs_bad:DLG.docs_honest,g.bad?'db':'dh');
+  if(topic==='weather'){if(sg.includes('teeth'))return pk(DLG.weather_teeth,'wt');if(sg.includes('cloth'))return pk(DLG.weather_cloth,'wc');if(sg.includes('breath'))return pk(DLG.weather_breath,'wb');return pk(P.w,'w'+P.id)}
+  if(topic==='hotel'){if(sg.includes('teeth'))return pk(DLG.hotel_teeth,'ht');if(sg.includes('cloth'))return pk(DLG.hotel_cloth,'hc');return pk(P.h,'h'+P.id)}
+  return ''}
 
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function gen(seed){
@@ -419,6 +406,36 @@ function musNote(){
   }
   setTimeout(musNote,6000+Math.random()*9000)}
 function pcBeep(){tone(1000,.18,'square',.05);setTimeout(()=>{tone(660,.07,'square',.03);setTimeout(()=>tone(990,.09,'square',.03),90)},320)}
+let mirT=0,mirCd=20,mirG=0,mirFig=null;const mirRay=new THREE.Raycaster();
+function mirTick(dt){
+  if(mirG>0){
+    mirG-=dt;
+    if(mirFig)mirFig.visible=Math.random()<.6;
+    mir.material.emissive.setHex(Math.random()<.5?0x401010:0x0c141c);
+    if(mirG<=0){if(mirFig){sc.remove(mirFig);mirFig=null}mir.material.emissive.setHex(0x0c141c)}
+    return}
+  mirCd-=dt;
+  if(!S||S.n<1||busy()||rmActive||mirOn||A.ph==='idle'||py>.5||mirCd>0)return;
+  mirRay.setFromCamera(C0,cam);
+  const h=mirRay.intersectObject(mir)[0];
+  if(!h||h.distance>7){mirT=0;return}
+  mirT+=dt;
+  if(mirT>2&&Math.random()<dt*(.12+(100-S.psyche)*.003)){
+    mirT=0;mirCd=30+Math.random()*30;mirG=.5+Math.random()*.4;
+    mirFig=hMonster.clone();mirFig.position.set(4.7,0,1.5);mirFig.rotation.y=-Math.PI/2;
+    const L=new THREE.PointLight(0xff3020,1.2,4);L.position.set(0,1.7,.8);mirFig.add(L);sc.add(mirFig);
+    tone(90,.5,'sawtooth',.05,40);noiseSweep(2500,5000,.4,.04,'highpass');
+    if(S.psyche<50)glitch()}}
+let diaPg=0;
+const DIA=[['8.12 · wieczór','Pociągi stoją od tygodnia. Hotel pełny, a wciąż ktoś puka do drzwi. Dobrze mieć robotę, gdy cały świat stoi w śniegu.'],
+ ['9.12','Właściciel zostawił Notatnik z zasadami. Kazał się ich trzymać. Nie napisał, skąd je wziął ani kto je układał.'],
+ ['10.12','Wpuściłem dziś człowieka, który nie rzucał cienia w świetle latarki. Śmiał się, że to wina lampy. Rano jego pokój był zimny, a łóżko nietknięte.'],
+ ['11.12 · po północy','Czerwony księżyc. Alarm. Ledwo dobiegłem do schronu. Za drzwiami ktoś stał i patrzył. Nie ruszył się, dopóki niebo nie zbladło.'],
+ ['12.12','Jedna z zasad kłamie. Zapisuję, kogo wpuszczam, i porównuję z Księgą. Coś mi tu nie gra, ale nie wiem jeszcze co.'],
+ ['13.12','Radio szepcze jakieś imię. Pawieł Zimin. Nie znam nikogo takiego. W lustrze stał ktoś obok mnie, miał moją twarz i zły uśmiech.'],
+ ['13.12 · ostatni wpis','Idę na obchód. Jeśli czytasz te słowa, ktoś zajął moje miejsce. Nie odpowiadaj, gdy ktoś zawoła cię po imieniu. Pilnuj schronu.']];
+function diaH(){const n=Math.min(DIA.length,(S?S.n:0)+3);if(diaPg>=n)diaPg=n-1;if(diaPg<0)diaPg=0;const e=DIA[diaPg];
+ return `<div class="hd"><b>📓 NOTATNIK ARKADIJA ROMANOWA</b><button data-a="x">✕</button></div><div class="doc" style="min-height:150px"><h3>${e[0]}</h3><p style="font:italic 18px Georgia,serif;margin:.5rem 0">${e[1]}</p></div><div class="row"><button data-a="dpg" data-v="-1"${diaPg<=0?' disabled':''}>◀ Wstecz</button><span class="mu" style="align-self:center;flex:0 0 auto">${diaPg+1}/${n}</span><button data-a="dpg" data-v="1"${diaPg>=n-1?' disabled':''}>Dalej ▶</button></div>${n<DIA.length?'<p class="mu">Dalsze strony są posklejane i nieczytelne. Może za kilka nocy…</p>':''}`}
 let rmEv={},stalker=null,hbT=0,dsT=0,rmShk=0;
 function spawnStalker(){
   const f=hMonster.clone();f.position.set(0,0,3.3);f.rotation.y=Math.PI;
@@ -461,12 +478,12 @@ function toast(s){const t=$('#tst');t.textContent=s;t.classList.add('on');setTim
 
 const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,1,.05,40);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
-const BG_NORMAL=0x0a0f18,BG_RED=0x1a0202,FOG_RED=0x2a0505;
-sc.background=new THREE.Color(BG_NORMAL);sc.fog=new THREE.Fog(BG_NORMAL,7,18);cam.rotation.order='YXZ';sc.add(cam);
-const amb=new THREE.AmbientLight(0x6a5340,.5),lamp=new THREE.PointLight(0xffc27a,.9,18),fl=new THREE.SpotLight(0xfff2cc,3.5,15,.45,.5,1.2);
+const BG_NORMAL=0x05080d,BG_RED=0x1a0202,FOG_RED=0x2a0505;
+sc.background=new THREE.Color(BG_NORMAL);sc.fog=new THREE.Fog(BG_NORMAL,3.5,13);cam.rotation.order='YXZ';sc.add(cam);
+const amb=new THREE.AmbientLight(0x6a5340,.32),lamp=new THREE.PointLight(0xffc27a,.9,18),fl=new THREE.SpotLight(0xfff2cc,3.5,15,.45,.5,1.2);
 fl.position.set(0,0,0);fl.target.position.set(0,0,-1);
 lamp.position.set(0,2.7,-.5);sc.add(amb,lamp);fl.castShadow=true;fl.shadow.mapSize.set(1024,1024);fl.shadow.camera.near=.2;fl.shadow.camera.far=12;fl.visible=false;cam.add(fl,fl.target);
-const moonLight=new THREE.DirectionalLight(0x5577aa,0.6);moonLight.position.set(10,10,-10);sc.add(moonLight);
+const moonLight=new THREE.DirectionalLight(0x5577aa,0.25);moonLight.position.set(10,10,-10);sc.add(moonLight);
 const redMoon=new THREE.Mesh(new THREE.SphereGeometry(2.4,20,14),new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:1}));
 redMoon.position.set(-16,7,-1);redMoon.visible=false;sc.add(redMoon);
 const redMoonGlow=new THREE.Mesh(new THREE.SphereGeometry(3.2,20,14),new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:0.25,blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -610,7 +627,81 @@ const bloodMat=new THREE.MeshStandardMaterial({map:bloodTex,transparent:true,opa
 const blood1=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),bloodMat);blood1.rotation.x=-Math.PI/2;blood1.position.set(0,0.01,8);sc.add(blood1);
 const blood2=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),bloodMat);blood2.rotation.x=-Math.PI/2;blood2.position.set(0,0.02,6);floor2.add(blood2);
 
-const TG=[pc,dk,mir,bedG,switch1G,switch2G];
+function mkTex(kind){
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=Math.random;
+ if(kind==='wood'){
+  x.fillStyle='#c8c8c8';x.fillRect(0,0,256,256);
+  for(let i=0;i<8;i++){const y=i*32,sh=170+r()*70|0;x.fillStyle=`rgb(${sh},${sh},${sh})`;x.fillRect(0,y,256,31);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,y+31,256,1.5);x.fillRect(r()*256|0,y,1.5,32)}
+  for(let i=0;i<500;i++){x.fillStyle=`rgba(0,0,0,${r()*.12})`;x.fillRect(r()*256,r()*256,r()*60+10,1)}
+  for(let i=0;i<6;i++){const px=r()*256,py=r()*256,rd=15+r()*35,g=x.createRadialGradient(px,py,0,px,py,rd);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-rd,py-rd,rd*2,rd*2)}
+ }else if(kind==='wall'){
+  x.fillStyle='#e8e8e8';x.fillRect(0,0,256,256);
+  for(let i=0;i<256;i+=32){x.fillStyle='rgba(0,0,0,.07)';x.fillRect(i,0,14,256)}
+  for(let i=0;i<22;i++){const px=r()*256,py=r()*256,rd=10+r()*40,g=x.createRadialGradient(px,py,0,px,py,rd);g.addColorStop(0,`rgba(0,0,0,${.12+r()*.2})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-rd,py-rd,rd*2,rd*2)}
+  for(let i=0;i<7;i++){const px=r()*256,h=40+r()*120,g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(50,30,10,.4)');g.addColorStop(1,'rgba(50,30,10,0)');x.fillStyle=g;x.fillRect(px,0,6+r()*14,h)}
+  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;for(let i=0;i<3;i++){let px=r()*256,py=r()*256;x.beginPath();x.moveTo(px,py);for(let k=0;k<8;k++){px+=r()*16-8;py+=r()*18;x.lineTo(px,py)}x.stroke()}
+ }else{
+  x.fillStyle='#d0d0d0';x.fillRect(0,0,256,256);
+  for(let i=0;i<14;i++){const px=r()*256,py=r()*256,rd=15+r()*50,g=x.createRadialGradient(px,py,0,px,py,rd);g.addColorStop(0,`rgba(0,0,0,${.2+r()*.3})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-rd,py-rd,rd*2,rd*2)}
+ }
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const TXB={},TXC={};
+function applyTex(){
+ sc.traverse(m=>{
+  if(!m.isMesh||!m.geometry||!m.geometry.parameters||!m.material||!m.material.color||m.material.map)return;
+  const p=m.geometry.parameters;if(p.width===undefined||p.depth===undefined||p.height===undefined)return;
+  const hx=m.material.color.getHex(),kind=hx===0x9c8864?'wall':hx===0x3b2815?'wood':hx===0x2a1d12?'ceil':null;if(!kind)return;
+  const u=kind==='wall'?Math.max(p.width,p.depth)/2.5:p.width/2.5,v=kind==='wall'?p.height/2.5:p.depth/2.5,key=kind+u.toFixed(1)+'|'+v.toFixed(1);
+  if(!TXC[key]){TXB[kind]=TXB[kind]||mkTex(kind);const t=TXB[kind].clone();t.repeat.set(u,v);t.needsUpdate=true;TXC[key]=t}
+  m.material=m.material.clone();m.material.map=TXC[key];m.material.needsUpdate=true})}
+applyTex();
+// ===== DEKORACJE =====
+const dcT=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);return new THREE.CanvasTexture(c)};
+const dcP=(tex,w,h,px_,py_,pz_,ry,par=sc,tr=false)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,roughness:.85,transparent:tr,depthWrite:!tr}));m.position.set(px_,py_,pz_);m.rotation.y=ry;par.add(m);return m};
+const WD=0x1a120a;
+// listwy przypodłogowe i przysufitowe
+box(10,.18,.05,WD,0,.09,-4.87);box(.05,.18,8.5,WD,4.87,.09,-.75);
+box(10,.1,.1,WD,0,2.95,-4.85);box(.1,.1,8.5,WD,4.85,2.95,-.75);box(.1,.1,10.5,WD,-1.45,2.95,8.75);box(.1,.1,10.5,WD,1.45,2.95,8.75);
+// tabliczki z numerami pokoi (13 nie ma)
+const plateTex=n=>dcT(64,32,(x,w,h)=>{x.fillStyle='#8a6a2a';x.fillRect(0,0,w,h);x.fillStyle='#2b1a0c';x.fillRect(3,3,w-6,h-6);x.fillStyle='#d8b86a';x.font='bold 20px Georgia';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),w/2,h/2+1)});
+doorZs.forEach((z,i)=>{dcP(plateTex(2*i+1),.2,.1,-1.43,1.7,z,Math.PI/2);dcP(plateTex(2*i+2),.2,.1,1.43,1.7,z,-Math.PI/2)});
+[2,4,6,8].forEach((z,i)=>{dcP(plateTex([9,11,14,16][i]),.2,.1,-1.43,1.7,z,Math.PI/2,floor2);dcP(plateTex([10,12,15,17][i]),.2,.1,1.43,1.7,z,-Math.PI/2,floor2)});
+// portrety z oczami, które patrzą na gracza
+const ptr=[];
+const ptTex=()=>dcT(128,160,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6b5538');g.addColorStop(1,'#2a1d12');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='#1a120a';x.beginPath();x.ellipse(w/2,h*.95,w*.42,h*.38,0,Math.PI,0);x.fill();
+ x.fillStyle='#b99d78';x.beginPath();x.ellipse(w/2,h*.42,w*.2,h*.26,0,0,7);x.fill();
+ x.fillStyle='#2a1a10';x.beginPath();x.ellipse(w/2,h*.3,w*.22,h*.17,0,Math.PI,0);x.fill();
+ x.fillStyle='#d8d0b8';x.beginPath();x.ellipse(w*.42,h*.41,6,3.5,0,0,7);x.fill();x.beginPath();x.ellipse(w*.58,h*.41,6,3.5,0,0,7);x.fill();
+ x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,w,h)});
+[-3.9,-2.7].forEach(X=>{
+ box(.6,.72,.04,0x4a3320,X,1.7,-4.88);dcP(ptTex(),.5,.62,X,1.7,-4.855,0);
+ const pm=new THREE.MeshBasicMaterial({color:0x000000}),L=new THREE.Mesh(new THREE.CircleGeometry(.008,10),pm),Rr=new THREE.Mesh(new THREE.CircleGeometry(.008,10),pm);
+ L.position.set(X-.04,1.756,-4.852);Rr.position.set(X+.04,1.756,-4.852);sc.add(L,Rr);ptr.push({x:X,L,R:Rr})});
+// zegar zatrzymany na 3:47
+dcP(dcT(128,128,(x,w,h)=>{x.fillStyle='#d8cdb0';x.beginPath();x.arc(64,64,62,0,7);x.fill();x.strokeStyle='#2a1a10';x.lineWidth=5;x.stroke();
+ x.fillStyle='#2a1a10';for(let i=0;i<12;i++){const a=i*Math.PI/6;x.fillRect(64+Math.sin(a)*52-2,64-Math.cos(a)*52-2,4,4)}
+ x.lineCap='round';x.lineWidth=6;x.beginPath();x.moveTo(64,64);const ha=(3+47/60)*Math.PI/6;x.lineTo(64+Math.sin(ha)*30,64-Math.cos(ha)*30);x.stroke();
+ x.lineWidth=3;x.strokeStyle='#6b0f0f';x.beginPath();x.moveTo(64,64);const ma=47*Math.PI/30;x.lineTo(64+Math.sin(ma)*48,64-Math.cos(ma)*48);x.stroke()}),.5,.5,4.86,2.45,-.6,-Math.PI/2);
+// dywan
+{const rg=new THREE.Mesh(new THREE.PlaneGeometry(4,2.4),new THREE.MeshStandardMaterial({roughness:1,map:dcT(256,160,(x,w,h)=>{x.fillStyle='#5a1f1f';x.fillRect(0,0,w,h);x.strokeStyle='#c8a860';x.lineWidth=6;x.strokeRect(10,10,w-20,h-20);x.lineWidth=2;x.strokeRect(22,22,w-44,h-44);x.fillStyle='#3a1212';for(let i=0;i<5;i++){x.beginPath();x.moveTo(w/2,28+i*0);x.arc(w/2,h/2,52-i*9,0,7);x.stroke()}
+ for(let i=0;i<500;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}})}));rg.rotation.x=-Math.PI/2;rg.position.set(0,.015,1.4);sc.add(rg)}
+// kanapa i uschnięta roślina
+box(1.9,.45,.85,0x4a2a2a,-3.4,.225,-4.35);box(1.9,.55,.2,0x4a2a2a,-3.4,.7,-4.7);box(.2,.35,.85,0x3a2020,-4.25,.4,-4.35);box(.2,.35,.85,0x3a2020,-2.55,.4,-4.35);
+{const pot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.3,10),mat(0x5a3a22));pot.position.set(-4.2,.15,-3.5);sc.add(pot);
+ for(let i=0;i<6;i++){const tw=box(.015,.5+Math.random()*.3,.015,0x3a2a14,-4.2+(Math.random()-.5)*.1,.55,-3.5+(Math.random()-.5)*.1);tw.rotation.z=(Math.random()-.5)*.9;tw.rotation.x=(Math.random()-.5)*.9}}
+// zasłony i śnieg na parapetach
+[-2.5,0,2.5].forEach(z=>{box(.06,1.3,.28,0x5a1f1f,-4.84,1.7,z-.62);box(.06,1.3,.28,0x5a1f1f,-4.84,1.7,z+.62);box(.28,.07,1.0,0xdfe6ee,-4.97,1.33,z)});
+// klawiatura i mysz przy komputerze
+{const kt=dcT(256,96,(x,w,h)=>{x.fillStyle='#b8b4a6';x.fillRect(0,0,w,h);x.fillStyle='#8c887a';
+  for(let r=0;r<5;r++){const last=r==4;for(let k=0;k<(last?1:14);k++){const kx=last?50:8+k*16.6+(r==1?4:r==2?8:r==3?12:0);x.fillRect(kx,8+r*16,last?150:15,12)}}});
+ box(.44,.02,.15,0x8a8678,0,.01,.2,pc);
+ const kb=new THREE.Mesh(new THREE.PlaneGeometry(.42,.14),new THREE.MeshStandardMaterial({map:kt,roughness:.8}));kb.rotation.x=-Math.PI/2;kb.position.set(0,.0215,.2);pc.add(kb);
+ box(.24,.004,.2,0x1a2030,.34,.002,.2,pc);box(.05,.025,.085,0x222222,.34,.0145,.2,pc);box(.006,.006,.2,0x222222,.34,.004,.06,pc)}
+// notatnik poprzedniego recepcjonisty na stole
+const dia=new THREE.Group();dia.position.set(.1,.945,-3.5);dia.rotation.y=.35;sc.add(dia);dia.userData.act='diary';
+box(.3,.035,.22,0x3a2214,0,.0175,0,dia);box(.27,.022,.19,0xd8c39b,.005,.046,0,dia);box(.02,.04,.22,0x6b1d17,.1,.02,0,dia);
+const TG=[pc,dk,mir,bedG,switch1G,switch2G,dia];
 
 // Śnieg
 const snowCount=4000;
@@ -622,6 +713,11 @@ const snowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32
 const snowMat=new THREE.PointsMaterial({color:0xffffff,size:0.18,map:snowTex,transparent:true,opacity:0.9,depthWrite:false});
 const snow=new THREE.Points(snowGeo,snowMat);sc.add(snow);
 
+const dustN=40,dustGeo=new THREE.BufferGeometry(),dustP=new Float32Array(dustN*3);
+for(let i=0;i<dustN*3;i+=3){dustP[i]=-4+Math.random()*8;dustP[i+1]=.2+Math.random()*2.6;dustP[i+2]=-4+Math.random()*7}
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustP,3));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffd9a0,size:.03,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending}));sc.add(dust);
+let lfkT=20,lfkD=0;
 // Halucynacje
 const hallucination=new THREE.Group();sc.add(hallucination);hallucination.visible=false;
 const hShadow=mk({v:{coat:0x050505,sk:0x000000,hair:0x000000,hat:false,sc:false,w:1},sg:['shadow'],f:false},{});
@@ -657,7 +753,8 @@ function mk(g,o={}){
  if(g.f)B(.22,.32,.06,v.hair,0,-.13,-.14,hd);
  [-1,1].forEach(i=>{B(.05,.01,.012,v.hair,i*.048,.058,.12,hd).rotation.z=i*-.15});
  const pu=[];
- [-1,1].forEach(i=>{const bl=i<0&&g.fa=='pupil';Sp(.026,alt==1?0:bl?0xcfd0c4:0xf2ecdc,i*.048,.02,.11,hd);pu.push(Sp(.015,0,i*.048,.02,.134,hd))});
+ const ic=[0x4a3a28,0x3a5a7a,0x5a6a4a,0x6a6a70][((g.fn||'').length+(g.sn||'').length)%4];
+ [-1,1].forEach(i=>{const bl=i<0&&g.fa=='pupil';Sp(.026,alt==1?0:bl?0xcfd0c4:0xf2ecdc,i*.048,.02,.11,hd);if(alt!=1)Sp(.0165,bl?0xb8c0c0:ic,i*.048,.02,.122,hd);pu.push(Sp(.012,0,i*.048,.02,.134,hd))});
  if(v.sc)B(.01,.07,.005,0x8a3a2a,.09,-.02,.1,hd).rotation.z=.4;
  const rows=alt==1?4:g.sg.includes('teeth')?3:1,mh=rows*.013+.012,cl2=B(.07,.008,.01,0x3a1a14,0,-.06,.125,hd),op=new THREE.Group();op.position.set(0,-.06-mh/2+.004,.125);hd.add(op);
  B(.09,mh,.01,0x2a0d0d,0,0,0,op);for(let j=0;j<rows;j++)for(let k=0;k<6;k++){if(g.fa=='teeth'&&k==2&&j==0)continue;B(.011,.01,.008,g.fa=='teeth'?0xcdb04a:0xf2ecd8,-.0375+k*.015,mh/2-.012-j*.013,.008,op)}
@@ -670,7 +767,7 @@ const BX1=[[-2.6,2.6,-1.3,-0.5],[2.15,4.25,2.5,3.5],[-1.3,1.3,-3.9,-3.1],[-1.85,
  [2.42,2.58,-5.0,-2.9],[2.5,3.4,-2.98,-2.82],[4.4,5.0,-2.98,-2.82],[2.7,4.6,-4.9,-3.9],
  [2.6,3.1,-3.5,-3.0],
  [-4.5,-4.2,-1.3,3.2],[-2.8,-2.55,-1.3,3.2],[-4.2,-2.8,-0.65,3.2],
- [3.33,3.47,-3.0,-2.8],[4.33,4.47,-3.0,-2.8]];
+ [3.33,3.47,-3.0,-2.8],[4.33,4.47,-3.0,-2.8],[-4.4,-2.4,-4.8,-3.9],[-4.4,-4.0,-3.8,-3.2]];
 
 const ok=(x,z)=>{
   if (py < 0.5) {
@@ -709,7 +806,7 @@ function proxAct(){
 }
 
 const HINTS = {
-  pc:'💻 E — komputer',desk:'📖 E — Księga Rejestru i Notatnik',guest:'💬 E — rozmawiaj',mirror:'🪞 E — spójrz w lustro',
+  pc:'💻 E — komputer',desk:'📖 E — Księga Rejestru i Notatnik',diary:'📓 E — przeczytaj notatnik poprzednika',guest:'💬 E — rozmawiaj',mirror:'🪞 E — spójrz w lustro',
   stairsUp:'⬆️ E — wejdź na 2. piętro',stairsDown:'⬇️ E — zejdź na parter',
   switch1:'💡 E — przełącz światło (parter)',switch2:'💡 E — przełącz światło (2. piętro)',
   blood1:'🧹 E — posprzątaj krew',blood2:'🧹 E — posprzątaj krew'
@@ -733,6 +830,7 @@ function act(){
   const a = pick();
   if (a=='pc') openP('pcP');
   else if (a=='desk') openP('dkP');
+  else if (a=='diary') { diaPg=999; openP('diaP'); }
   else if (a=='guest'&&A.ph=='idle') openTalk();
   else if (a=='mirror'&&A.mf) { mirOn=!mirOn; A.mf.visible=mirOn; if(mirOn&&Math.random()<.12)setTimeout(()=>doJumpscare('face',true),700); }
 }
@@ -785,12 +883,12 @@ function stepGuest(dt){const a=A;if(!a.fig||a.ph=='gone')return;const f=a.fig,m=
  a.p+=dt*9.5*mv;if(mv){const sg=Math.sign(Math.sin(a.p));if(sg!==a.sgn&&sg!==0){a.sgn=sg;const dd=Math.hypot(f.position.x-px,f.position.z-pz,py);stepSnd(Math.min(.06,.25/(1+dd*dd)),.95,1)}}const s=Math.sin(a.p)*mv;m.legs[0].rotation.x=s*.67;m.legs[1].rotation.x=-s*.67;m.arms[0].rotation.x=-s*.57;m.arms[1].rotation.x=s*.57;f.position.y=Math.abs(s)*.032;
  if(a.ph=='idle'&&!a.g.sg.includes('cloth'))f.position.x=Math.sin(T*40)*.002;
  const hp=m.hd.getWorldPosition(V1);V2.copy(hp).sub(cam.position);const d=V2.length();cam.getWorldDirection(V3);
- const lit=flOn&&d<3.4&&V2.normalize().dot(V3)>.985,tg=(a.g.sg.includes('shadow')||a.g.sg.includes('pupil')||!lit)?1.7:.5;a.ps+=(tg-a.ps)*Math.min(1,dt*5);m.pu.forEach(p=>p.scale.setScalar(a.ps));
+ const lit=flOn&&d<3.4&&V2.normalize().dot(V3)>.985,tg=(a.g.sg.includes('shadow')||a.g.sg.includes('pupil')||!lit)?1:.4;a.ps+=(tg-a.ps)*Math.min(1,dt*5);m.pu.forEach(p=>p.scale.setScalar(a.ps));
  let open=false;if(talk>0&&a.ph=='idle'){talk-=dt;open=Math.sin(T*6)>-.2}m.op.visible=open;m.cl2.visible=!open;
  if(open&&!a.g.sg.includes('breath')){pt-=dt;if(pt<=0){pt=.55;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false}));m.hd.localToWorld(sp.position.set(0,-.05,.15));sc.add(sp);puffs.push({s:sp,l:1})}}}
 
 function updateWorldState(){
- lamp.intensity=S.lightsOn?.9:0;amb.intensity=S.lightsOn?.5:.02;
+ lamp.intensity=S.lightsOn?.9:0;amb.intensity=S.lightsOn?.32:.02;
  lights1.forEach(o=>{o.l.intensity=S.lightsOn?.35:0;o.b.material.color.setHex(S.lightsOn?0xffcc88:0x222222)});
  lights2.forEach(o=>{o.l.intensity=S.lightsOn?.35:0;o.b.material.color.setHex(S.lightsOn?0xffcc88:0x222222)});
  sw1Ind.material.color.setHex(S.lightsOn?0xffcc88:0x332200);
@@ -831,7 +929,7 @@ function openTalk(){
   if(!A.g||A.ph!=='idle')return;
   talkTopic=null;
   A.currentReply=null;
-  A.greeting=pickLine(DLG.greet,'greet');
+  {const P=persona(A.g);A.greeting=fm(pickLine(P.g,'g'+P.id),A.g.f)}
   A.asked={};
   talk=6;
   tone(150,.3,'triangle',.04);
@@ -840,19 +938,16 @@ function openTalk(){
 function dlgH(){
   const g=A.g;if(!g)return '';
   let h=`<div class="hd"><b>💬 Rozmowa z gościem</b><button data-a="x">✕</button></div>`;
-  if(A.greeting) h+=`<p style="font-style:italic;color:var(--pa)"><b>${g.fn}:</b> „${A.greeting}”</p>`;
+  if(A.greeting) h+=`<p style="font-style:italic;color:var(--pa)"><b>${g.fn}</b> <span class="mu">· ${persona(g).t}</span><br>„${A.greeting}”</p>`;
   if(!talkTopic){
     const asked=A.asked||{};
-    if(!asked.journey) h+=`<div class="row"><button data-a="talk" data-v="journey">Zapytaj o podróż</button></div>`;
-    if(!asked.docs) h+=`<div class="row"><button data-a="talk" data-v="docs">Zapytaj o dokumenty</button></div>`;
-    if(!asked.weather) h+=`<div class="row"><button data-a="talk" data-v="weather">Zapytaj o pogodę</button></div>`;
-    if(!asked.hotel) h+=`<div class="row"><button data-a="talk" data-v="hotel">Zapytaj o hotel</button></div>`;
-    h+=`<div class="row"><button class="no" data-a="x">Zakończ rozmowę</button></div>`;
+    const tb=[['journey','🚂 Podróż'],['docs','📄 Dokumenty'],['weather','❄ Mróz'],['hotel','🏨 Hotel']].filter(t=>!asked[t[0]]);
+    h+=`<div class="row sm">${tb.map(t=>`<button data-a="talk" data-v="${t[0]}">${t[1]}</button>`).join('')}<button class="no" data-a="x">Koniec</button></div>`;
   }else{
-    const q={journey:"Skąd pan/pani przyjechał(a)?",docs:"Czy wszystko w porządku z dokumentami?",weather:"Straszny mróz dzisiaj, co?",hotel:"Co pan/pani myśli o tym hotelu?"}[talkTopic]||'?';
+    const q={journey:g.f?'Skąd pani przyjechała?':'Skąd pan przyjechał?',docs:'Dokumenty w porządku?',weather:'Mróz dzisiaj, co?',hotel:g.f?'Jak się pani tu podoba?':'Jak się panu tu podoba?'}[talkTopic]||'?';
     h+=`<p><b>Ty:</b> ${q}</p>`;
     h+=`<p><b>${g.fn}:</b> „${A.currentReply||'...'}”</p>`;
-    h+=`<div class="row"><button data-a="talk" data-v="main">Wróć do menu</button></div>`;
+    h+=`<div class="row"><button data-a="talk" data-v="main">Wróć</button></div>`;
   }
   return h;
 }
@@ -906,7 +1001,12 @@ function loop(now){
   }
  }
  
- if(S){psycheTick(dt);ambTick(dt)}
+ if(S){psycheTick(dt);ambTick(dt);mirTick(dt);ptr.forEach(p=>{const dx=Math.max(-1,Math.min(1,(px-p.x)/3)),dy=Math.max(-1,Math.min(1,(py-.05)/2));p.L.position.set(p.x-.04+dx*.007,1.756+dy*.004,-4.852);p.R.position.set(p.x+.04+dx*.007,1.756+dy*.004,-4.852)})}
+ {const dp=dust.geometry.attributes.position.array;for(let i=0;i<dp.length;i+=3){dp[i]+=Math.sin(T*.3+i)*dt*.03;dp[i+1]+=Math.cos(T*.2+i)*dt*.02;if(dp[i+1]<.1)dp[i+1]=2.8;if(dp[i+1]>2.9)dp[i+1]=.2}dust.geometry.attributes.position.needsUpdate=true;dust.visible=!!(S&&S.lightsOn)}
+ if(S&&S.lightsOn&&!rmActive){
+  lfkT-=dt;if(lfkT<=0){lfkT=15+Math.random()*35;lfkD=.3}
+  let m=.94+.06*Math.sin(T*19+Math.sin(T*2.3)*5);if(lfkD>0){lfkD-=dt;m*=Math.random()<.5?.1:1}
+  lamp.intensity=.9*m;amb.intensity=.32*(.8+.2*m);lights1.forEach(o=>o.l.intensity=.35*m);lights2.forEach(o=>o.l.intensity=.35*m)}
  scFigs=scFigs.filter(o=>{o.t-=dt;if(o.t<=0){sc.remove(o.o);return false}return true});
  if(S&&S.n>0&&!busy()&&!rmActive&&!S.sleepPending){scNext-=dt;if(scNext<=0){scNext=Math.max(90,120+Math.random()*120-S.n*10);randomScare()}}
  stepGuest(dt);
@@ -956,7 +1056,7 @@ function nightIntro(){
  modal(`<h2>Noc ${S.n+1} · ${D(S.n)}</h2>${RULES.filter(r=>r[1]==S.n).map(r=>`<p class="rule">📓 Nowa zasada w Notatniku (biurko przy wejściu):<br>„${r[0]}”</p>`).join('')}<p class="mu"><i>${NL[S.n]||''}</i></p>`,[['Do recepcji',show]])}
 function openP(id){if(rmActive)return;document.exitPointerLock&&document.exitPointerLock();$('#'+id).classList.add('on');if(id==='pcP')pcBeep();refresh()}
 function closeP(){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'))}
-function refresh(){const p=$('#pcP'),d=$('#dkP'),t=$('#dlgP');if(p.classList.contains('on'))p.innerHTML='<div class="pbox pc">'+pcH()+'</div>';if(d.classList.contains('on'))d.innerHTML='<div class="pbox dk">'+dkH()+'</div>';if(t.classList.contains('on'))t.innerHTML='<div class="pbox dk">'+dlgH()+'</div>'}
+function refresh(){const dd=$('#diaP');if(dd.classList.contains('on'))dd.innerHTML='<div class="pbox dk">'+diaH()+'</div>';const p=$('#pcP'),d=$('#dkP'),t=$('#dlgP');if(p.classList.contains('on'))p.innerHTML='<div class="pbox pc">'+pcH()+'</div>';if(d.classList.contains('on'))d.innerHTML='<div class="pbox dk">'+dkH()+'</div>';if(t.classList.contains('on'))t.innerHTML='<div class="pbox dk">'+dlgH()+'</div>'}
 const cur=()=>G[S.n*4+S.i],save=()=>ls.s(KEY,JSON.stringify(S));
 function reset(){musVol(.2);px=0;pz=-2.4;py=0;yaw=Math.PI;pitch=0;flOn=false;dark=false;tpCd=0;if(rmActive)endRedMoon(true);if(A.fig)sc.remove(A.fig);if(A.mf)sc.remove(A.mf);A={ph:'gone'};$('#hud').hidden=false;$('#action-bar').style.display='flex';$('#action-bar').classList.remove('hide');}
 function newGame(lore){reset();S={ver:'v6',seed:Date.now()%1e9,n:0,i:0,susp:0,psyche:100,lightsOn:true,blood1:false,blood2:false,marks:{},reg:R0.map(x=>x.slice()),rep:[],tick:[],ok:0,bad:0,rmN:-1,rmAt:-1,sleepPending:false,usedLines:{}};G=gen(S.seed);updateWorldState();save();au();const go=()=>ls.g('wolga_tut')?nightIntro():tut(0,nightIntro);lore===1?prologue(go):go()}
@@ -971,7 +1071,7 @@ function show(){
  if(A.fig)sc.remove(A.fig);if(A.mf)sc.remove(A.mf);
  const mf=mk(g,{rf:1,alt:g.sg.includes('mirror')?1:-1});
  mf.position.set(4.7,0,1.5);mf.rotation.y=-Math.PI/2;mf.visible=mirOn=false;sc.add(mf);
- A={g,fig:f,mf,ph:'in',wp:[{x:0,z:dz},{x:0,z:.5}],wpIdx:0,p:0,ps:1.7,dir:1};
+ A={g,fig:f,mf,ph:'in',wp:[{x:0,z:dz},{x:0,z:.5}],wpIdx:0,p:0,ps:1,dir:1};
  talk=0;msg='';rpOpen=false;talkTopic=null;puffs.forEach(p=>sc.remove(p.s));puffs=[];tone(80,.5,'square',.06);noiseSweep(180,420,.7,.06,'bandpass');tone(50,.2,'sine',.1,30);render();
  }catch(e){console.error(e);newGame();}
 }
@@ -1028,8 +1128,8 @@ function finale(g){ls.d(KEY);document.exitPointerLock&&document.exitPointerLock(
  setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<div style="text-align:left;font-size:1rem">Przeoczone sygnały (${g.fn} ${g.sn}):${sigs(g)}${verdict()}</div><div class="bt"><button>Zagraj ponownie</button></div>`);o.onclick=e=>{if(e.target.closest('button'))newGame()}},L.length*N+1200)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;au();const a=b.dataset.a,v=b.dataset.v;
  if(a=='f'){flOn=!flOn;return}if(a=='e')return act();if(a=='z'){zoom=!zoom;return}
- if(a=='pause'){if(rmActive){toast('Nie teraz! Biegnij do schronu!');return}return modal('<h2>Pauza</h2><p>Radio szumi. Mróz czeka za drzwiami.</p>${volH()}',[['Wznów'],['Menu główne',home]])}
- if(a=='x')return closeP();
+ if(a=='pause'){if(rmActive){toast('Nie teraz! Biegnij do schronu!');return}return modal('<h2>Pauza</h2><p>Radio szumi. Mróz czeka za drzwiami.</p>'+volH(),[['Wznów'],['Menu główne',home]])}
+ if(a=='x')return closeP();if(a=='dpg'){diaPg=Math.max(0,diaPg+(+v));refresh();return}
  if(!S)return;const g=cur();
  if(a=='allow'||a=='deny')return decide(a=='allow');
  if(a=='talk'){
@@ -1043,6 +1143,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='tick')S.tick=S.tick.includes(v)?S.tick.filter(x=>x!=v):[...S.tick,v];
  else if(a=='mark'){const i=+v;S.marks.sus=S.marks.sus===i?null:i}
  render();if(S.susp>=100)fired()});
+{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('#grain').style.backgroundImage='url('+c.toDataURL()+')'}
 requestAnimationFrame(loop);home();
 </script>
 </body>

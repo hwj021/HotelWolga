@@ -13,9 +13,9 @@ button:disabled{opacity:.4}button:hover:not(:disabled){border-color:var(--tx)}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:.5rem;align-items:center;padding:.4rem .7rem;background:linear-gradient(#000c,transparent);z-index:5;pointer-events:none}
 #top button{pointer-events:auto;min-height:38px;padding:.2em .7em}#hn{white-space:nowrap;text-shadow:0 0 5px #000}
-.sus{flex:1;min-width:60px;max-width:160px;height:18px;border:1px solid var(--ln);position:relative;border-radius:9px;overflow:hidden;background:#0008}
-#sf{display:block;height:100%;background:var(--rd);transition:width .5s}#st{position:absolute;inset:0;text-align:center;font-size:12px;line-height:18px}
-#pf{display:block;height:100%;background:var(--psy);transition:width .5s}#pt{position:absolute;inset:0;text-align:center;font-size:12px;line-height:18px}
+.sus{flex:1;min-width:120px;max-width:210px;height:20px;border:1px solid var(--ln);position:relative;border-radius:9px;overflow:hidden;background:#0008}
+#sf{display:block;height:100%;background:var(--rd);transition:width .5s}#st{position:absolute;inset:0;text-align:center;font-size:12px;line-height:20px;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
+#pf{display:block;height:100%;background:var(--psy);transition:width .5s}#pt{position:absolute;inset:0;text-align:center;font-size:12px;line-height:20px;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 #xh{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:1px solid #fffa;border-radius:50%;z-index:4;pointer-events:none}
 #pr,#tst{position:fixed;left:0;right:0;text-align:center;z-index:4;pointer-events:none;text-shadow:0 0 6px #000,0 0 3px #000;padding:0 1rem}
 #pr{top:57%;font-size:1.1rem}#tst{top:13%;font-style:italic;font-size:1.2rem;opacity:0;transition:opacity .6s}#tst.on{opacity:1}
@@ -32,7 +32,7 @@ button:disabled{opacity:.4}button:hover:not(:disabled){border-color:var(--tx)}
 #rmHud #rmHint{font-size:1.05rem;color:#ffaa80;text-shadow:0 0 8px #000,0 0 4px #000}
 @keyframes rmPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.04)}}
 body.rm #cv{filter:saturate(1.3) contrast(1.05)}
-body.rm::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(120,0,0,.35) 100%);pointer-events:none;z-index:3;animation:rmVig 2s infinite}
+body.rm::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 22%,rgba(90,0,0,.6) 100%);pointer-events:none;z-index:3;animation:rmVig .9s infinite}
 @keyframes rmVig{0%,100%{opacity:.5}50%{opacity:.9}}
 .pnl,#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:.6rem;background:rgba(5,3,2,.78)}
 .pnl{z-index:15}#ov{z-index:20;background:rgba(5,3,2,.9)}.pnl.on,#ov.on{display:flex}
@@ -59,6 +59,9 @@ h1{font-size:2.6rem;margin:.1em 0;color:var(--rd)}h2{margin:.1em 0 .5em}.rule{bo
 @keyframes gl{0%{transform:translate(-6px,2px) skewX(6deg);filter:hue-rotate(90deg) contrast(2)}25%{transform:translate(8px,-3px);filter:invert(1)}50%{transform:translate(-4px,0) skewX(-8deg);filter:saturate(5)}100%{transform:none;filter:none}}
 @keyframes shk{0%{transform:translate(0,0)}20%{transform:translate(-14px,8px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-9px,-6px)}80%{transform:translate(7px,5px)}100%{transform:none}}
 .shk #cv{animation:shk .4s}
+#psy{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.92) 115%)}
+h1.tt{text-shadow:0 0 18px #c0322a88;letter-spacing:.05em;animation:flk 7s infinite}
+@keyframes flk{0%,90%,100%{opacity:1}91%{opacity:.35}92%{opacity:1}95%{opacity:.55}96%{opacity:1}}
 /* Jumpscare Flash */
 .scare-flash::after {
   content: ''; position: fixed; inset: 0;
@@ -74,13 +77,13 @@ h1{font-size:2.6rem;margin:.1em 0;color:var(--rd)}h2{margin:.1em 0 .5em}.rule{bo
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
+<canvas id="cv"></canvas><div id="psy"></div>
 <div id="hud" hidden><div id="xh"></div><div id="pr"></div><div id="tst"></div>
 <header id="top">
   <b id="hn"></b>
-  <div class="sus" title="Podejrzliwość"><i id="sf"></i><span id="st"></span></div>
-  <div class="sus" title="Psychika"><i id="pf"></i><span id="pt"></span></div>
-  <button data-a="pause">⏸</button><button id="bs" data-a="snd">🔊</button><button data-a="help">?</button>
+  <div class="sus" title="Podejrzliwość: rośnie, gdy odmawiasz ludziom albo błędnie zgłaszasz sprzeczności. Przy 100% tracisz pracę."><i id="sf"></i><span id="st"></span></div>
+  <div class="sus" title="Psychika: spada od strachów, zaniedbanego hotelu i krzywdzenia niewinnych; odnawia ją spokojny sen. Przy 0% przegrywasz."><i id="pf"></i><span id="pt"></span></div>
+  <button data-a="pause">⏸</button>
 </header>
 <div id="joy"><div id="kn"></div></div>
 </div>
@@ -106,7 +109,7 @@ h1{font-size:2.6rem;margin:.1em 0;color:var(--rd)}h2{margin:.1em 0 .5em}.rule{bo
 const $=s=>document.querySelector(s),busy=()=>document.querySelector('#ov.on,.pnl.on');
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const KEY='wolga_save_v6',D=n=>(14+n)+'.12',FIELDS=['imię','nazwisko','data','pokój','pieczęć','podpis'];
-let S,G,msg='',rpOpen=false,snd=ls.g('wolga_snd')!=='0',AC,ng,A={ph:'gone'},T=0,last=0,flOn=false,zoom=false,talk=0,mirOn=false,puffs=[],pt=0,talkTopic=null,tpCd=0,scareCd=0;
+let S,G,msg='',rpOpen=false,snd=true,AC,ng,A={ph:'gone'},T=0,last=0,flOn=false,zoom=false,talk=0,mirOn=false,puffs=[],pt=0,talkTopic=null,tpCd=0,scareCd=0;
 let rmActive=false,rmTimer=0,sirenOsc=null,sirenLfo=null,sirenGain=null;
 const MN='Iwan,Piotr,Dmitrij,Nikołaj,Aleksiej,Borys,Wiktor,Sergiej,Jurij,Anatol'.split(','),FN='Anna,Olga,Natalia,Jelena,Irina,Marfa,Tatiana,Wiera,Ludmiła'.split(','),SN='Wołkow,Smirnow,Pietrow,Kozłow,Morozow,Sokołow,Zajcew,Orłow,Fiodorow,Michajłow'.split(',');
 const PLAN=[['h','h','p','h'],['h','c','h','h'],['p','h','c','h'],['h','r','h','c'],['h','c','h','x']],CF=[null,'pokój','data','pieczęć'];
@@ -118,8 +121,8 @@ const EV=['Za oknem coś stoi w śniegu i się nie rusza.','Pies na zapleczu war
 const TUT=[
  '🚶 WASD lub joystick — chodzenie (Shift — bieg), mysz lub palec — rozglądanie. E / ✋ — użyj tego, na co patrzysz. Dokumenty gościa są na komputerze na ladzie.',
  '📖 Przy wejściu stoi biurko z Księgą Rejestru i Notatnikiem. Goście wychodzą z korytarza po prawej. 🔦 F — latarka. 🪞 Lustro na prawej ścianie. 💬 Naciśnij E na gościu — porozmawiaj z nim (4 tematy). Prawy przycisk / Z / 🔍 — lupa.',
- '🌕 CZERWONY KSIĘŻYC — czasem w nocy zawyje alarm i niebo zrobi się czerwone. Biegnij do SCHRONU — to osobny pokój w prawym tylnym rogu lobby (drzwi z tabliczką „SCHRON”, zielona strefa na podłodze). Jeśli nie zdążysz w 12 sekund — zginiesz.',
- '🧹 PRZED SNEM: Sprawdź oba piętra (schody w lobby, niebieski znacznik). Upewnij się, że na korytarzach pali się światło (żółty włącznik) i nie ma krwi (posprzątaj E). Zaniedbanie obniży twoją psychikę.',
+ '🌕 CZERWONY KSIĘŻYC — czasem w nocy zawyje alarm i niebo zrobi się czerwone. Biegnij do SCHRONU — to osobny pokój w prawym tylnym rogu lobby (drzwi z tabliczką „SCHRON”, zielona strefa na podłodze). Coś wchodzi z korytarza i idzie prosto na Ciebie — w schronie się zatrzyma. Jeśli nie zdążysz w 12 sekund — zginiesz.',
+ '🧹 PRZED SNEM: Sprawdź oba piętra (schody w lobby, niebieski znacznik). Upewnij się, że na korytarzach pali się światło (żółty włącznik) i nie ma krwi (posprzątaj E). Zaniedbanie obniży twoją psychikę. Odnawia ją spokojny sen; obniżają ją strachy i krzywdzenie niewinnych. Przy zerze przegrywasz.',
  '✅ Decyzję podejmujesz na komputerze. Wpuszczenie potwora kończy grę. Jedna zasada hotelu kłamie. Po czterech gościach połóż się spać na łóżku w schronie, aby rozpocząć kolejną noc.'
 ];
 
@@ -228,13 +231,13 @@ function gen(seed){
   if(t=='x'){Object.assign(g,{fn:'Pawieł',cfn:'Pawieł',sn:'Zimin',rsn:'Zimin',sigS:'Zimin',x:1});Object.assign(g.v,{coat:0x26262e,hat:false,hair:0x2a1a10,sk:0xe0b896,sc:false})}
   G.push(g)}));
  return G}
-function au(){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
+function au(){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();if(!MG){MG=AC.createGain();MG.gain.value=VOL;MG.connect(AC.destination)}
  if(!ng){const b=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=AC.createBufferSource(),f=AC.createBiquadFilter();s.buffer=b;s.loop=true;
   f.type='lowpass';f.frequency.value=180;f.Q.value=1.2;
-  ng=AC.createGain();s.connect(f);f.connect(ng);ng.connect(AC.destination);s.start()}
- ng.gain.value=.0035}catch(e){}}
-function tone(f,d,t='sine',v=.08,f2){if(!snd||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),X=AC.currentTime;o.type=t;o.frequency.setValueAtTime(f,X);if(f2)o.frequency.linearRampToValueAtTime(f2,X+d);g.gain.setValueAtTime(v,X);g.gain.linearRampToValueAtTime(0,X+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(X+d)}catch(e){}}
+  ng=AC.createGain();s.connect(f);f.connect(ng);ng.connect(AM());s.start()}
+ ng.gain.value=.0035;startMusic()}catch(e){}}
+function tone(f,d,t='sine',v=.08,f2){if(!snd||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),X=AC.currentTime;o.type=t;o.frequency.setValueAtTime(f,X);if(f2)o.frequency.linearRampToValueAtTime(f2,X+d);g.gain.setValueAtTime(v,X);g.gain.linearRampToValueAtTime(0,X+d);o.connect(g);g.connect(AM());o.start();o.stop(X+d)}catch(e){}}
 
 /* ULEPSZONE DŹWIĘKI */
 function tone(f,d,t='sine',v=.08,f2){
@@ -246,14 +249,14 @@ function tone(f,d,t='sine',v=.08,f2){
     g.gain.setValueAtTime(0,X);
     g.gain.linearRampToValueAtTime(v,X+0.02);
     g.gain.exponentialRampToValueAtTime(0.001,X+d);
-    o.connect(g);g.connect(AC.destination);o.start(X);o.stop(X+d);
+    o.connect(g);g.connect(AM());o.start(X);o.stop(X+d);
   }catch(e){}
 }
 const sfx={
   creak:()=>{tone(80,1.2,'sawtooth',.06,40);tone(120,0.8,'triangle',.03,50)},
   knock:()=>{tone(60,.15,'square',.15);setTimeout(()=>tone(60,.15,'square',.15),250)},
   howl:()=>{tone(250,2.5,'sine',.06,450);tone(260,2.5,'triangle',.04,460)},
-  hush:()=>{if(ng)ng.gain.value=0},
+  hush:()=>{if(ng)ng.gain.value=0;musVol(.02)},
   click:()=>{tone(800,.05,'square',.08);tone(1200,.05,'square',.05)},
   sweep:()=>{tone(150,.5,'sawtooth',.06,80)},
   step:()=>{tone(100,.15,'square',.05,60)},
@@ -275,7 +278,7 @@ function jumpscareSound() {
     const noiseGain = AC.createGain();
     noiseGain.gain.setValueAtTime(0.6, X);
     noiseGain.gain.exponentialRampToValueAtTime(0.01, X + 0.6);
-    noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(AC.destination);
+    noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(AM());
     noise.start(X);
 
     const osc = AC.createOscillator();
@@ -285,12 +288,12 @@ function jumpscareSound() {
     osc.frequency.exponentialRampToValueAtTime(100, X + 0.5);
     oscGain.gain.setValueAtTime(0.5, X);
     oscGain.gain.exponentialRampToValueAtTime(0.01, X + 0.5);
-    osc.connect(oscGain); oscGain.connect(AC.destination);
+    osc.connect(oscGain); oscGain.connect(AM());
     osc.start(X); osc.stop(X + 0.6);
   } catch(e){}
 }
 
-let scFigs=[],scNext=45;
+let scFigs=[],scNext=90;
 function flashRed(){document.body.classList.add('scare-flash');setTimeout(()=>document.body.classList.remove('scare-flash'),250)}
 function shake(){document.body.classList.add('shk');setTimeout(()=>document.body.classList.remove('shk'),420)}
 function addScareFig(x,y,z,ry,life){
@@ -298,8 +301,9 @@ function addScareFig(x,y,z,ry,life){
   const L=new THREE.PointLight(0xff4030,1.8,5);L.position.set(0,1.7,.8);f.add(L);
   sc.add(f);scFigs.push({o:f,t:life});return f}
 function doJumpscare(kind,force){
-  if(!S||(!force&&(scareCd>0||busy()||rmActive)))return;
-  scareCd=20;
+  if(!S||S.n<1)return; // pierwsza noc bez jumpscarów
+  if(!force&&(scareCd>0||busy()||rmActive))return;
+  scareCd=75;psy(-4);
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
   if(kind==='window'&&py<.5){
     const wz=[-2.5,0,2.5].reduce((p,q)=>Math.abs(q-pz)<Math.abs(p-pz)?q:p);
@@ -327,13 +331,131 @@ function doJumpscare(kind,force){
   const f=hMonster.clone();f.scale.setScalar(1.6);f.position.set(0,-2.64,-.55);
   const L=new THREE.PointLight(0xffffff,2.2,4);L.position.set(0,1.7,.6);f.add(L);
   cam.add(f);setTimeout(()=>cam.remove(f),320)}
+let hallT=20,ambT=10,stepT=0,hbP=0,psF='',_nb=null;
+function nbuf(){if(!_nb||_nb.sampleRate!==AC.sampleRate){_nb=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);const d=_nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return _nb}
+function stepSnd(vol,pitch,lp){
+  if(!snd||!AC)return;
+  try{const X=AC.currentTime,n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+   n.buffer=nbuf();f.type='lowpass';f.frequency.value=(650+Math.random()*350)*pitch*(lp||1);
+   g.gain.setValueAtTime(vol,X);g.gain.exponentialRampToValueAtTime(.001,X+.07);
+   n.connect(f);f.connect(g);g.connect(AM());n.start(X,Math.random()*.4);n.stop(X+.08);
+   tone((130+Math.random()*30)*pitch,.05,'sine',vol*.12,90*pitch)}catch(e){}}
+function noiseSweep(f0,f1,d,v,type){
+  if(!snd||!AC)return;
+  try{const X=AC.currentTime,n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+   n.buffer=nbuf();n.loop=true;f.type=type;f.Q.value=type==='bandpass'?4:1;
+   f.frequency.setValueAtTime(f0,X);f.frequency.linearRampToValueAtTime(f1,X+d);
+   g.gain.setValueAtTime(0,X);g.gain.linearRampToValueAtTime(v,X+d*.3);g.gain.linearRampToValueAtTime(0,X+d);
+   n.connect(f);f.connect(g);g.connect(AM());n.start(X);n.stop(X+d+.05)}catch(e){}}
+function footstep(sp){const sh=py<.5&&inShelter();stepSnd(sp?.08:.05,sh?1.5:1,sh?1.4:1)}
+const AMB={
+  wind:()=>noiseSweep(300,900,3.2,.035,'bandpass'),
+  creak:()=>{tone(75,.9,'sawtooth',.025,52);tone(110,.6,'triangle',.015,70)},
+  thump:()=>{tone(48,.35,'sine',.14,30);stepSnd(.15,.5,.6)},
+  static:()=>noiseSweep(3000,6000,.5,.03,'highpass'),
+  upsteps:()=>{if(py>.5)return;for(let i=0;i<6;i++)setTimeout(()=>stepSnd(.07,.6,.5),i*480)},
+  whisper:()=>{noiseSweep(1700,2600,1.6,.05,'bandpass');setTimeout(()=>noiseSweep(1500,2200,1.1,.04,'bandpass'),700)}
+};
+function ambTick(dt){
+  if(!S||busy()||rmActive||!snd||!AC)return;
+  ambT-=dt;if(ambT>0)return;
+  const p=S.psyche;ambT=Math.max(4,7+Math.random()*13-(100-p)*.06);
+  const pool=S.n<1?['wind','creak']:['wind','creak','thump','static','upsteps','whisper'];
+  if(S.n>=1&&p<60)pool.push('whisper','whisper');
+  if(S.n>=1&&p<40)pool.push('whisper','upsteps');
+  AMB[pool[Math.random()*pool.length|0]]()}
+function psy(d){S.psyche=Math.max(0,Math.min(100,S.psyche+d));$('#pf').style.width=S.psyche+'%';$('#pt').textContent='🧠 Psychika '+S.psyche+'%';save()}
+function madEnd(){ls.d(KEY);document.exitPointerLock&&document.exitPointerLock();glitch();
+  modal('<h2>Szepty wygrały</h2><p>Przestajesz odróżniać gości od głosów w głowie. Rano znajdują cię za ladą — siedzisz i uśmiechasz się do pustego korytarza.</p>',[['Zagraj ponownie',newGame]])}
+function psycheTick(dt){
+  scareCd=Math.max(0,scareCd-dt);
+  const p=S.psyche;
+  if(p<=0&&!S.mad){S.mad=1;madEnd();return}
+  const f=(rmActive||p>=60)?'':`saturate(${(.5+p/120).toFixed(2)}) contrast(${(1+(60-p)/300).toFixed(2)})`,o=p<70?Math.min(.85,(70-p)/70*1.1).toFixed(2):'0',k=f+'|'+o;
+  if(k!==psF){psF=k;cv.style.filter=f;$('#psy').style.opacity=o}
+  if(busy()||rmActive){hallucination.visible=false;return}
+  if(p>=60){hallucination.visible=false;hallT=Math.max(hallT,8)}
+  else{
+    hallT-=dt;
+    if(hallucination.visible){
+      const dx=hallucination.position.x-px,dz=hallucination.position.z-pz,d=Math.hypot(dx,dz)||1;
+      const dot=(-Math.sin(yaw))*dx/d+(-Math.cos(yaw))*dz/d;
+      if(dot>.9||hallT<=0){hallucination.visible=false;hallT=10+Math.random()*p*.5;if(dot>.9){glitch();tone(60,.4,'sawtooth',.06,30)}}
+    }else if(hallT<=0){
+      const a=(Math.random()<.5?1:-1)*(1.1+Math.random()*.5);let dd=3.6,x=0,z=0,good=false;
+      for(;dd>1.4;dd-=.4){x=px-Math.sin(yaw+a)*dd;z=pz-Math.cos(yaw+a)*dd;if(ok(x,z)){good=true;break}}
+      if(good){hallucination.position.set(x,py,z);hallucination.rotation.y=Math.atan2(px-x,pz-z);hallucination.visible=true;hallT=3;AMB.whisper()}else hallT=2}
+  }
+  if(p<40){hbP-=dt;if(hbP<=0){sfx.heartbeat();hbP=1.5-(40-p)/40*.7}}
+  if(p<40&&Math.random()<dt*.05)glitch();
+  if(p<30&&talk<=0&&Math.random()<dt*.01)doJumpscare()}
+let MG=null,VOL=(()=>{const v=parseFloat(ls.g('wolga_vol'));return v>=.1&&v<=1?v:.7})();
+const AM=()=>MG||AC.destination;
+function setVol(v){VOL=Math.max(.1,Math.min(1,v));ls.s('wolga_vol',VOL);if(MG)MG.gain.value=VOL}
+const volH=()=>`<p class="mu" style="margin-top:.8rem">🔊 Głośność: <input type="range" id="vol" min="10" max="100" value="${Math.round(VOL*100)}" style="width:100%;accent-color:#c0322a"></p>`;
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='vol')setVol(e.target.value/100)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='vol'){au();stepSnd(.08,1,1);tone(440,.12,'sine',.04)}});
+let mus=null;
+function musVol(v){if(mus&&AC)try{mus.out.gain.setTargetAtTime(v,AC.currentTime,1.2)}catch(e){}}
+function startMusic(){
+  if(!AC||mus||!snd)return;
+  try{
+   const out=AC.createGain();out.gain.value=0;out.connect(AM());
+   const dl=AC.createDelay(2),fb=AC.createGain(),lp=AC.createBiquadFilter(),bus=AC.createGain();
+   dl.delayTime.value=.45;fb.gain.value=.45;lp.type='lowpass';lp.frequency.value=900;
+   dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(out);bus.connect(out);bus.connect(dl);
+   [73.4,73.9,110.2,110.0,146.8].forEach((fr,i)=>{
+    const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain(),f=AC.createBiquadFilter();
+    o.type=i<2?'sawtooth':'sine';o.frequency.value=fr;g.gain.value=i<2?.03:.025;
+    l.frequency.value=.05+i*.03;lg.gain.value=g.gain.value*.6;l.connect(lg);lg.connect(g.gain);
+    f.type='lowpass';f.frequency.value=i<2?260:600;
+    o.connect(f);f.connect(g);g.connect(bus);o.start();l.start()});
+   mus={out,bus};out.gain.setTargetAtTime(.2,AC.currentTime,4);
+   setTimeout(musNote,4000)}catch(e){}}
+function musNote(){
+  if(snd&&AC&&mus&&!rmActive){
+    const p=S?S.psyche:100,pool=p<50?[293.7,349.2,277.2,311.1,233.1,370]:[293.7,349.2,440,261.6,392],f=pool[Math.random()*pool.length|0],X=AC.currentTime;
+    try{[[f,.035],[f*2.01,.012]].forEach(([fr,vol])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(0,X);g.gain.linearRampToValueAtTime(vol,X+.03);g.gain.exponentialRampToValueAtTime(.0005,X+5);o.connect(g);g.connect(mus.bus);o.start(X);o.stop(X+5.2)})}catch(e){}
+  }
+  setTimeout(musNote,6000+Math.random()*9000)}
+function pcBeep(){tone(1000,.18,'square',.05);setTimeout(()=>{tone(660,.07,'square',.03);setTimeout(()=>tone(990,.09,'square',.03),90)},320)}
+let rmEv={},stalker=null,hbT=0,dsT=0,rmShk=0;
+function spawnStalker(){
+  const f=hMonster.clone();f.position.set(0,0,3.3);f.rotation.y=Math.PI;
+  const L=new THREE.PointLight(0xff2010,1.6,5);L.position.set(0,1.7,.8);f.add(L);
+  sc.add(f);stalker=f;tone(40,1.6,'sawtooth',.1,25)}
+function rmTick(dt){
+  const prog=1-Math.max(0,rmTimer)/12,inS=inShelter();
+  rmShk=(.003+prog*.008)*(inS?.5:1);
+  if(sirenLfo){try{sirenLfo.frequency.value=.9-.55*prog}catch(e){}}
+  hbT-=dt;if(hbT<=0){sfx.heartbeat();hbT=.3+(1-prog)*.7}
+  dsT-=dt;if(dsT<=0){dsT=1.4+Math.random();tone(60+Math.random()*60,1.2,'sawtooth',.035,40+Math.random()*30)}
+  if(S.lightsOn){const fk=Math.random()<.12?.15:1;lamp.intensity=.9*fk;lights1.forEach(o=>o.l.intensity=.35*fk);lights2.forEach(o=>o.l.intensity=.35*fk)}
+  rmLight.intensity=4+Math.random()*3;
+  shLight.intensity=Math.random()<.1?.15:1.2;
+  const ev=(k,t,f)=>{if(!rmEv[k]&&rmTimer<=t){rmEv[k]=1;f()}};
+  ev('st',10.5,spawnStalker);
+  ev('w1',11,()=>addScareFig(-5.6,0,-2.5,Math.PI/2,rmTimer+1));
+  ev('w2',8,()=>addScareFig(-5.6,0,2.5,Math.PI/2,rmTimer+1));
+  ev('w3',5,()=>addScareFig(-5.6,0,0,Math.PI/2,rmTimer+1));
+  ev('t1',9.5,()=>toast('Coś drapie w szyby…'));
+  ev('t2',6.5,()=>toast('Nie patrz w okno.'));
+  ev('t3',3.2,()=>toast('Ono wie, gdzie jesteś.'));
+  ev('k1',5,()=>{if(inShelter())sfx.knock()});
+  ev('k2',3.5,()=>{if(inShelter())sfx.knock()});
+  if(stalker){
+    const up=py>.5,tx=inS?3.9:(up?0:px),tz=inS?-1.6:(up?3.4:pz);
+    const dx=tx-stalker.position.x,dz=tz-stalker.position.z,d=Math.hypot(dx,dz);
+    if(!inS&&!up&&d<.8){endRedMoon(false);return}
+    if(d>.6){const sp=Math.min(d-.5,(1.0+prog*1.4)*dt);stalker.position.x+=dx/d*sp;stalker.position.z+=dz/d*sp}
+    stalker.position.y=Math.abs(Math.sin(T*4))*.03;
+    stalker.rotation.y=Math.atan2(px-stalker.position.x,pz-stalker.position.z)}}
 function randomScare(){
   const k=py<.5?['window','corridor','lights','face']:['corridor','lights','face'];
   doJumpscare(k[Math.random()*k.length|0])}
 
-function startAlarm(){if(!snd||!AC){return}try{stopAlarm();sirenOsc=AC.createOscillator();sirenGain=AC.createGain();sirenLfo=AC.createOscillator();const lfoGain=AC.createGain();sirenOsc.type='sawtooth';sirenOsc.frequency.value=620;sirenLfo.type='sine';sirenLfo.frequency.value=0.9;lfoGain.gain.value=380;sirenLfo.connect(lfoGain);lfoGain.connect(sirenOsc.frequency);sirenGain.gain.value=0.09;sirenOsc.connect(sirenGain);sirenGain.connect(AC.destination);sirenOsc.start();sirenLfo.start()}catch(e){}}
+function startAlarm(){if(!snd||!AC){return}try{stopAlarm();sirenOsc=AC.createOscillator();sirenGain=AC.createGain();sirenLfo=AC.createOscillator();const lfoGain=AC.createGain();sirenOsc.type='sawtooth';sirenOsc.frequency.value=620;sirenLfo.type='sine';sirenLfo.frequency.value=0.9;lfoGain.gain.value=380;sirenLfo.connect(lfoGain);lfoGain.connect(sirenOsc.frequency);sirenGain.gain.value=0.09;sirenOsc.connect(sirenGain);sirenGain.connect(AM());sirenOsc.start();sirenLfo.start()}catch(e){}}
 function stopAlarm(){try{if(sirenOsc){sirenOsc.stop();sirenOsc.disconnect()}}catch(e){}try{if(sirenLfo){sirenLfo.stop();sirenLfo.disconnect()}}catch(e){}try{if(sirenGain){sirenGain.disconnect()}}catch(e){}sirenOsc=sirenLfo=sirenGain=null}
-function tgl(){snd=!snd;ls.s('wolga_snd',snd?1:0);$('#bs').textContent=snd?'🔊':'🔇';if(ng)ng.gain.value=snd?.0035:0;if(snd)au();if(rmActive){snd?startAlarm():stopAlarm()}}
 function glitch(){document.body.classList.add('gl');tone(60,.4,'sawtooth',.08,40);setTimeout(()=>document.body.classList.remove('gl'),600)}
 function toast(s){const t=$('#tst');t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3600)}
 
@@ -477,7 +599,7 @@ stairDownMarker.rotation.x=-Math.PI/2;stairDownMarker.position.set(-3.4,0.02,1.5
 
 // Włączniki i krew
 const swMat=0x333333;
-const switch1G=new THREE.Group();sc.add(switch1G);switch1G.position.set(4.85,1.4,0.5);switch1G.rotation.y=Math.PI/2;
+const switch1G=new THREE.Group();sc.add(switch1G);switch1G.position.set(4.85,1.4,-1.8);switch1G.rotation.y=Math.PI/2;
 box(.12,.22,.06,swMat,0,0,0,switch1G);
 const sw1Ind=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xffcc88}));sw1Ind.position.set(0,.14,0);switch1G.add(sw1Ind);
 const switch2G=new THREE.Group();floor2.add(switch2G);switch2G.position.set(1.5,1.4,5.0);
@@ -507,23 +629,41 @@ hallucination.add(hShadow);
 const hMonster=mk({v:{coat:0x111111,sk:0xe8e8e0,hair:0x000000,hat:false,sc:false,w:1},sg:['shadow'],f:false},{alt:1});
 
 function mk(g,o={}){
- const v=g.v,thin=g.sg.includes('cloth'),alt=o.alt===undefined?-1:o.alt,cs=o.rf?false:!g.sg.includes('shadow'),Gr=new THREE.Group(),cl=thin?0xd9d2c3:v.coat;
+ const v=g.v,thin=g.sg.includes('cloth'),alt=o.alt===undefined?-1:o.alt,cs=o.rf?false:!g.sg.includes('shadow'),Gr=new THREE.Group(),cl=thin?0xd9d2c3:v.coat,fw=g.f?.88:1,pants=0x2a2420,skin=alt==1?0xc8c8b8:v.sk;
  const add=(geo,c,x,y,z,p)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=cs;p.add(m);return m};
- const B=(w,h,d,c,x,y,z,p=Gr)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,p),Sp=(r,c,x,y,z,p=Gr)=>add(new THREE.SphereGeometry(r,10,8),c,x,y,z,p),legs=[],arms=[];
- [-1,1].forEach(i=>{const lg=new THREE.Group();lg.position.set(i*.1,.9,0);Gr.add(lg);B(.15,.9,.17,0x1d1712,0,-.45,0,lg);legs.push(lg);
-  const ar=new THREE.Group();ar.position.set(i*.32,1.46,0);Gr.add(ar);B(.11,.6,.12,cl,0,-.3,0,ar);Sp(.05,v.sk,0,-.64,0,ar);arms.push(ar)});
- B(.5*v.w,.62,.26,cl,0,1.17,0);B(.1,.08,.1,v.sk,0,1.5,0);
+ const B=(w,h,d,c,x,y,z,p=Gr)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,p),Sp=(r,c,x,y,z,p=Gr)=>add(new THREE.SphereGeometry(r,10,8),c,x,y,z,p),Cy=(rt,rb,h,c,x,y,z,p=Gr)=>add(new THREE.CylinderGeometry(rt,rb,h,12),c,x,y,z,p),legs=[],arms=[];
+ [-1,1].forEach(i=>{
+  const lg=new THREE.Group();lg.position.set(i*.1,.93,0);Gr.add(lg);
+  Cy(.078,.062,.48,pants,0,-.24,0,lg);Cy(.06,.05,.4,pants,0,-.68,0,lg);
+  B(.12,.1,.23,0x14100c,0,-.87,.04,lg);B(.125,.03,.24,0x0a0806,0,-.915,.04,lg);legs.push(lg);
+  const ar=new THREE.Group();ar.position.set(i*.27*fw,1.47,0);Gr.add(ar);
+  Sp(.068,cl,0,0,0,ar);Cy(.053,.044,.3,cl,0,-.17,0,ar);Cy(.044,.04,.28,cl,0,-.43,0,ar);Sp(.05,thin?v.sk:0x2a2420,0,-.6,0,ar);arms.push(ar)});
+ const tr=Cy(.2,.18,.58,cl,0,1.18,0);tr.scale.set(v.w*1.15*fw,1,.68);
+ const sk=Cy(.18,.25,.38,cl,0,.88,0);sk.scale.set(v.w*1.1*fw,1,.72);
+ const bl=Cy(.185,.185,.04,0x2a1a10,0,.99,0);bl.scale.set(v.w*1.1*fw,1,.7);
+ [1.34,1.2,1.08].forEach(y=>Sp(.013,0x1a1208,0,y,.135));
+ Cy(.05,.056,.12,v.sk,0,1.55,0);
+ const col=Cy(.1,.115,.07,v.hat?0x6b5a48:cl,0,1.5,0);col.scale.set(1,1,.9);
  if(!thin&&!g.x)for(let k=0;k<8;k++)Sp(.018,0xeeeeff,-.22+k*.063,1.49,k%2?.06:-.06);
- if(g.fa=='cloth')B(.14,.12,.01,0x7a6440,-.1,1.15,.135);
- if(g.x){B(.06,.4,.01,0x8b1a1a,0,1.2,.135);B(.1,.05,.01,0xe6d3b0,.14,1.3,.135)}
- const hd=new THREE.Group();hd.position.y=1.65;Gr.add(hd);Sp(.13,alt==1?0xc8c8b8:v.sk,0,0,0,hd);
+ if(g.fa=='cloth')B(.14,.12,.01,0x7a6440,-.1,1.15,.145);
+ if(g.x){B(.06,.4,.01,0x8b1a1a,0,1.2,.145);B(.1,.05,.01,0xe6d3b0,.14,1.3,.145)}
+ const hd=new THREE.Group();hd.position.y=1.65;Gr.add(hd);
+ Sp(.13,skin,0,0,0,hd).scale.set(.92,1.12,1.02);
+ [-1,1].forEach(i=>Sp(.026,skin,i*.12,-.005,-.005,hd).scale.set(.45,1,.8));
+ Sp(.02,skin,0,-.02,.127,hd).scale.set(.8,1.2,1);
  add(new THREE.SphereGeometry(.145,12,8,0,6.3,0,1.2),v.hat?0x4a3320:v.hair,0,.02,0,hd);
- B(.025,.04,.035,v.sk,0,-.01,.13,hd);const pu=[];
+ if(v.hat){Cy(.158,.162,.05,0x6b5a48,0,.085,0,hd);[-1,1].forEach(i=>B(.035,.11,.07,0x6b5a48,i*.135,-.03,-.01,hd))}
+ else Sp(.125,v.hair,0,-.01,-.04,hd).scale.set(1,1.05,.9);
+ if(g.f)B(.22,.32,.06,v.hair,0,-.13,-.14,hd);
+ [-1,1].forEach(i=>{B(.05,.01,.012,v.hair,i*.048,.058,.12,hd).rotation.z=i*-.15});
+ const pu=[];
  [-1,1].forEach(i=>{const bl=i<0&&g.fa=='pupil';Sp(.026,alt==1?0:bl?0xcfd0c4:0xf2ecdc,i*.048,.02,.11,hd);pu.push(Sp(.015,0,i*.048,.02,.134,hd))});
  if(v.sc)B(.01,.07,.005,0x8a3a2a,.09,-.02,.1,hd).rotation.z=.4;
  const rows=alt==1?4:g.sg.includes('teeth')?3:1,mh=rows*.013+.012,cl2=B(.07,.008,.01,0x3a1a14,0,-.06,.125,hd),op=new THREE.Group();op.position.set(0,-.06-mh/2+.004,.125);hd.add(op);
  B(.09,mh,.01,0x2a0d0d,0,0,0,op);for(let j=0;j<rows;j++)for(let k=0;k<6;k++){if(g.fa=='teeth'&&k==2&&j==0)continue;B(.011,.01,.008,g.fa=='teeth'?0xcdb04a:0xf2ecd8,-.0375+k*.015,mh/2-.012-j*.013,.008,op)}
- op.visible=alt==1;cl2.visible=alt!=1;hd.visible=alt!=0;Gr.m={legs,arms,hd,pu,op,cl2,alt};return Gr}
+ op.visible=alt==1;cl2.visible=alt!=1;hd.visible=alt!=0;
+ if(!g.x)Gr.scale.setScalar(.95+(v.w-.9)*.45);
+ Gr.m={legs,arms,hd,pu,op,cl2,alt};return Gr}
 
 let px=0,pz=-2.4,py=0,yaw=Math.PI,pitch=0,moving=false,sprint=false,dr=null;const K={},JS={x:0,y:0},ray=new THREE.Raycaster(),V1=new THREE.Vector3(),V2=new THREE.Vector3(),V3=new THREE.Vector3(),C0=new THREE.Vector2(0,0);
 const BX1=[[-2.6,2.6,-1.3,-0.5],[2.15,4.25,2.5,3.5],[-1.3,1.3,-3.9,-3.1],[-1.85,1.85,-4.95,-4.55],
@@ -557,7 +697,7 @@ function pick(){const l=[...TG];if(A.fig&&A.ph!='gone')l.push(A.fig);ray.setFrom
 function proxAct(){
   if (py < 0.5) {
     if (tpCd <= 0 && Math.hypot(px+3.5, pz+1.2) < 1.1) return 'stairsUp';
-    if (Math.hypot(px-4.2, pz-0.5) < 1.2) return 'switch1';
+    if (Math.hypot(px-4.4, pz+1.8) < 1.0) return 'switch1';
     if (S.blood1 && Math.hypot(px, pz-8) < 1.5) return 'blood1';
     if (Math.hypot(px-3.65, pz+3.5) < 1.3) return 'bed';
   } else {
@@ -585,14 +725,16 @@ function doProx(a) {
 }
 
 function act(){
-  if (busy()||!S||rmActive) return;
+  if (busy()||!S) return;
+  if (rmActive) { const p=proxAct(); if(p==='stairsUp'||p==='stairsDown') doProx(p); return; }
+  if (pick()==='mirror'&&A.mf) { mirOn=!mirOn; A.mf.visible=mirOn; if(mirOn&&Math.random()<.12)setTimeout(()=>doJumpscare('face',true),700); return; }
   const pa = proxAct();
   if (pa) { doProx(pa); return; }
   const a = pick();
   if (a=='pc') openP('pcP');
   else if (a=='desk') openP('dkP');
   else if (a=='guest'&&A.ph=='idle') openTalk();
-  else if (a=='mirror'&&A.mf) { mirOn=!mirOn; A.mf.visible=mirOn; if(mirOn&&Math.random()<.35)setTimeout(()=>doJumpscare('face',true),700); }
+  else if (a=='mirror'&&A.mf) { mirOn=!mirOn; A.mf.visible=mirOn; if(mirOn&&Math.random()<.12)setTimeout(()=>doJumpscare('face',true),700); }
 }
 
 addEventListener('keydown',e=>{
@@ -640,7 +782,7 @@ function stepGuest(dt){const a=A;if(!a.fig||a.ph=='gone')return;const f=a.fig,m=
   const st=Math.min(WALK*dt,dist);f.position.x+=(dx/dist)*st;f.position.z+=(dz/dist)*st;
   const tr=Math.atan2(dx,dz);f.rotation.y+=((tr-f.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*8);mv=1;
  }
- a.p+=dt*9.5*mv;const s=Math.sin(a.p)*mv;m.legs[0].rotation.x=s*.67;m.legs[1].rotation.x=-s*.67;m.arms[0].rotation.x=-s*.57;m.arms[1].rotation.x=s*.57;f.position.y=Math.abs(s)*.032;
+ a.p+=dt*9.5*mv;if(mv){const sg=Math.sign(Math.sin(a.p));if(sg!==a.sgn&&sg!==0){a.sgn=sg;const dd=Math.hypot(f.position.x-px,f.position.z-pz,py);stepSnd(Math.min(.06,.25/(1+dd*dd)),.95,1)}}const s=Math.sin(a.p)*mv;m.legs[0].rotation.x=s*.67;m.legs[1].rotation.x=-s*.67;m.arms[0].rotation.x=-s*.57;m.arms[1].rotation.x=s*.57;f.position.y=Math.abs(s)*.032;
  if(a.ph=='idle'&&!a.g.sg.includes('cloth'))f.position.x=Math.sin(T*40)*.002;
  const hp=m.hd.getWorldPosition(V1);V2.copy(hp).sub(cam.position);const d=V2.length();cam.getWorldDirection(V3);
  const lit=flOn&&d<3.4&&V2.normalize().dot(V3)>.985,tg=(a.g.sg.includes('shadow')||a.g.sg.includes('pupil')||!lit)?1.7:.5;a.ps+=(tg-a.ps)*Math.min(1,dt*5);m.pu.forEach(p=>p.scale.setScalar(a.ps));
@@ -658,24 +800,26 @@ function updateWorldState(){
 }
 
 function startRedMoon(){
- if(rmActive||!S)return;rmActive=true;rmTimer=12;closeP();
+ if(rmActive||!S)return;rmActive=true;rmTimer=12;rmEv={};hbT=0;dsT=0;closeP();
  if(A.fig&&A.ph!=='gone'){sc.remove(A.fig);if(A.mf)sc.remove(A.mf);A={ph:'gone'}}
  document.body.classList.add('rm');sc.background.setHex(BG_RED);sc.fog.color.setHex(FOG_RED);
  redMoon.visible=true;redMoonGlow.visible=true;rmLight.intensity=5;
  shelterMesh.material.opacity=0.7;shelterMesh.material.color.setHex(0x00ff44);shLight.intensity=1.2;
- startAlarm();toast('🌕 CZERWONY KSIĘŻYC! ALARM! Biegnij do SCHRONU!');$('#rmHud').style.display='block';
+ musVol(.05);startAlarm();toast('🌕 CZERWONY KSIĘŻYC! ALARM! Biegnij do SCHRONU!');$('#rmHud').style.display='block';
 }
 function endRedMoon(survived){
- rmActive=false;stopAlarm();document.body.classList.remove('rm');
+ rmActive=false;stopAlarm();musVol(.2);document.body.classList.remove('rm');
+ if(stalker){sc.remove(stalker);stalker=null}scFigs.forEach(o=>o.t=Math.min(o.t,.05));rmShk=0;redMoon.position.set(-16,7,-1);redMoonGlow.position.copy(redMoon.position);redMoon.scale.setScalar(1);
  sc.background.setHex(BG_NORMAL);sc.fog.color.setHex(BG_NORMAL);
  redMoon.visible=false;redMoonGlow.visible=false;rmLight.intensity=0;
  shelterMesh.material.opacity=0.15;shelterMesh.material.color.setHex(0x00ff88);
  updateWorldState();$('#rmHud').style.display='none';
  if(!survived){deathByRedMoon();return}
- toast('✅ Księżyc znika. Wracasz za ladę.');
+ psy(-8);glitch();toast('✅ Księżyc znika. Na szybach zostają odciski dłoni…');
  setTimeout(()=>{if(S&&!rmActive&&!busy())show()},1400);
 }
-function deathByRedMoon(){
+function deathByRedMoon(){ls.d(KEY);document.exitPointerLock&&document.exitPointerLock();doJumpscare('face',true);setTimeout(deathScreenRM,750)}
+function deathScreenRM(){
  ls.d(KEY);document.exitPointerLock&&document.exitPointerLock();
  const o=$('#ov');o.className='on fin';o.onclick=null;o.innerHTML='<div class="box"></div>';const b=o.firstChild;
  const L=['Księżyc wisi nisko nad hotelem.','Czerwone światło wypełnia korytarz.','Twoje ciało zostaje na środku lobby.','Rano ktoś inny zajmie twoje miejsce za ladą.'];
@@ -723,18 +867,20 @@ function sleepAtBed(){
   glitch();toast('Zaniedbałeś hotel! −25 psychiki.');
   modal(`<h2>Koszmary</h2><p>${msg}</p><p>Kładziesz się spać, ale koszmary nie dają ci spokoju.</p>`,[['Dalej',()=>{S.sleepPending=false;save();nightIntro();}]]);
  } else {
-  S.sleepPending=false;save();tone(60,1.2,'sine',.05);
-  modal(`<h2>Noc ${S.n} dobiegła końca</h2><p>Wszystko jest na swoim miejscu. Kładziesz się na pryczy w schronie…</p>`,[['Dalej',nightIntro]]);
+  S.sleepPending=false;psy(15);tone(60,1.2,'sine',.05);
+  modal(`<h2>Noc ${S.n} dobiegła końca</h2><p>Wszystko jest na swoim miejscu. Kładziesz się na pryczy w schronie…</p><p class="ok">Spokojny sen: +15 psychiki.</p>`,[['Dalej',nightIntro]]);
  }
 }
 
 function loop(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sprint=false;
  tpCd=Math.max(0, tpCd-dt);
+ if($('#hud').hidden){yaw=Math.PI+Math.sin(T*.15)*.25;pitch=0}
  if(S&&!busy()){
   let mx=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+JS.x,mz=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-JS.y;const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}moving=l>.1;
   sprint=!!(K.ShiftLeft||K.ShiftRight)&&moving&&!zoom;const spd=sprint?4.4:2.2;
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),dx=(fx*mz+rx*mx)*spd*dt,dz=(fz*mz+rz*mx)*spd*dt;if(ok(px+dx,pz))px+=dx;if(ok(px,pz+dz))pz+=dz;
+  if(moving){stepT-=dt;if(stepT<=0){stepT=sprint?.29:.52;footstep(sprint)}}else stepT=.1;
   let hint='';
   if (!rmActive) {
     const pa = proxAct();
@@ -748,37 +894,21 @@ function loop(now){
   }
   $('#pr').textContent=hint;
  } else $('#pr').textContent='';
- cam.position.set(px,py+1.65+(moving?Math.sin(T*(sprint?13:9))*(sprint?.045:.02):0),pz);cam.rotation.set(pitch,yaw,0);fl.visible=flOn;
+ cam.position.set(px,py+1.65+(moving?Math.sin(T*(sprint?13:9))*(sprint?.045:.02):0),pz);cam.rotation.set(pitch+(rmActive?rmShk*Math.sin(T*31):0),yaw+(rmActive?rmShk*Math.cos(T*27):0),rmActive?rmShk*Math.sin(T*19)*2:0);fl.visible=flOn;
  cam.fov+=((zoom?28:(sprint?78:70))-cam.fov)*Math.min(1,dt*8);cam.updateProjectionMatrix();
  if(rmActive){
-  const pulse=1+Math.sin(T*4)*.08;redMoon.scale.setScalar(pulse);redMoonGlow.scale.setScalar(pulse*1.1);
+  const pg=1-Math.max(0,rmTimer)/12,pulse=1+Math.sin(T*4)*.08,gr=1+pg*.9;redMoon.scale.setScalar(pulse*gr);redMoonGlow.scale.setScalar(pulse*1.1*gr);redMoon.position.x=redMoonGlow.position.x=-16+pg*7;
   if(!busy()){
    rmTimer-=dt;const t=Math.max(0,rmTimer);$('#rmTime').textContent=t.toFixed(1)+'s';
    if(inShelter()){$('#rmHint').textContent='✅ Jesteś w schronie — przeczekaj';$('#rmHint').style.color='#60ff60';}
    else {$('#rmHint').textContent='⚠ BIEGNIJ DO SCHRONU! (prawy tylny róg)';$('#rmHint').style.color='#ffaa80';}
-   if(rmTimer<=0)endRedMoon(inShelter());
+   rmTick(dt);if(rmActive&&rmTimer<=0)endRedMoon(inShelter());
   }
  }
  
- // Halucynacje i Jumpscare
- scareCd = Math.max(0, scareCd - dt);
- if(S && S.psyche < 60 && !busy()){
-   if(Math.random()<0.004){glitch();tone(40,2,'sawtooth',.05,20);}
-   if(Math.random()<0.002){toast("Słyszysz kroki na piętrze...");}
-   
-   hallucination.visible = Math.random()<0.05;
-   if(hallucination.visible){hallucination.position.set(px+Math.random()*4-2, py, pz+Math.random()*4-2);}
-
-   let scareChance = S.psyche < 30 ? 0.003 : 0.0005;
-   if (Math.random() < scareChance && talk <= 0) {
-      doJumpscare();
-   }
- } else {
-   hallucination.visible = false;
- }
-
+ if(S){psycheTick(dt);ambTick(dt)}
  scFigs=scFigs.filter(o=>{o.t-=dt;if(o.t<=0){sc.remove(o.o);return false}return true});
- if(S&&!busy()&&!rmActive&&!S.sleepPending){scNext-=dt;if(scNext<=0){scNext=Math.max(18,30+Math.random()*30-S.n*4);randomScare()}}
+ if(S&&S.n>0&&!busy()&&!rmActive&&!S.sleepPending){scNext-=dt;if(scNext<=0){scNext=Math.max(90,120+Math.random()*120-S.n*10);randomScare()}}
  stepGuest(dt);
  const sp=snow.geometry.attributes.position.array;
  for(let i=0;i<sp.length;i+=3){sp[i+1]-=dt*1.2;sp[i]+=Math.sin(T+i)*dt*0.2;if(sp[i+1]<-0.5){sp[i+1]=8;sp[i]=-25+Math.random()*19;sp[i+2]=-10+Math.random()*15}}
@@ -790,23 +920,46 @@ function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/inne
 function modal(h,bs){document.exitPointerLock&&document.exitPointerLock();const o=$('#ov');o.innerHTML=`<div class="box">${h}<div class="bt">${bs.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;o.className='on';
  o.onclick=e=>{const b=e.target.closest('button');if(b){const f=bs[b.dataset.i][1];o.className='';au();f&&f()}}}
 function tut(k,done){modal(`<h2>Jak grać (${k+1}/${TUT.length})</h2><p>${TUT[k]}</p>`,[...(k?[['Wstecz',()=>tut(k-1,done)]]:[]),[k<TUT.length-1?'Dalej':'Zaczynamy',()=>{if(k<TUT.length-1)tut(k+1,done);else{ls.s('wolga_tut','1');done&&done()}}]])}
-function home(){$('#hud').hidden=true;$('#action-bar').style.display='none';closeP();if(rmActive)endRedMoon(true);const sv=ls.g(KEY);
- modal(`<h1>Hotel Wołga</h1><p>Koniec drogi, −30°C, radio szumi. Jesteś nocnym recepcjonistą. Część gości to nie ludzie. Przetrwaj 5 nocy.</p><p class="er">Wpuść jednego z nich — a nikt nie zauważy różnicy.</p>`,[['Zacznij noc',newGame],...(sv?[['Kontynuuj',cont]]:[])])}
+const NL=['Na marginesie Księgi, cudzą ręką: „Hotel nigdy nie zamyka drzwi. Ktoś musi czuwać.” — A. Romanow',
+ 'Ołówkiem przy zasadach: „Jedna z nich kłamie. Nie wiem która. Sprawdzaj je na gościach.”',
+ 'Wyblakły dopisek: „Czerwony księżyc przychodzi, gdy w hotelu robi się zbyt cicho. Schron wytrzyma. Prawie zawsze.”',
+ 'Plama na stronie i drżące pismo: „W lustrze stał ktoś obok mnie. Miał moją twarz i zły uśmiech.”',
+ 'Ostatni wpis w Księdze: „Jeśli ktoś zapyta cię o imię — nie odpowiadaj od razu.”'];
+function prologue(done){
+ document.exitPointerLock&&document.exitPointerLock();
+ const o=$('#ov'),L=['Syberia, grudzień. Pociągi stoją od trzech dni.',
+  'Hotel „Wołga” to jedyne światło w promieniu pięćdziesięciu kilometrów.',
+  'Poprzedni nocny recepcjonista, Arkadij Romanow, nie wrócił z obchodu. Jego klucze wciąż wiszą za ladą.',
+  'Nazywasz się Pawieł Zimin. Właściciel zostawił ci Księgę Rejestru i Notatnik z zasadami.',
+  'Zasady mówią, kogo wpuszczać. Nie mówią, kto je napisał.',
+  'Gdy niebo robi się czerwone — biegnij do schronu.'];
+ o.className='on fin';
+ o.innerHTML=`<div class="box">${L.map((t,i)=>`<p style="animation-delay:${i*1.8}s">${t}</p>`).join('')}<div class="bt" style="opacity:0;animation:fi 1s ${L.length*1.8}s forwards"><button>${done===home?'Wróć do menu':'Zacznij pracę'}</button></div><p class="mu" data-skip="1" style="animation-delay:.6s;font-size:13px;cursor:pointer">pomiń</p></div>`;
+ o.onclick=e=>{if(e.target.closest('button')||e.target.closest('[data-skip]')){o.className='';ls.s('wolga_lore','1');au();done&&done()}}}
+function confirmNew(){modal('<h2>Zacząć od nowa?</h2><p>Obecny zapis zostanie usunięty.</p>',[['Tak, od nowa',()=>newGame(1)],['Wróć',home]])}
+function home(){$('#hud').hidden=true;$('#action-bar').style.display='none';closeP();if(rmActive)endRedMoon(true);
+ const sv=ls.g(KEY);let so=null;try{so=sv&&JSON.parse(sv)}catch(e){}
+ const cn=so&&so.ver==='v6'?`Kontynuuj · noc ${so.n+1}, gość ${so.i+1}/4`:null;
+ modal(`<h1 class="tt">Hotel Wołga</h1><p class="mu" style="letter-spacing:.25em;text-transform:uppercase;font-size:12px">Nocna zmiana · Syberia · −30°C</p>
+ <p>Koniec drogi, radio szumi. Jesteś nocnym recepcjonistą i masz przetrwać pięć nocy.</p>
+ <p>Część gości nie jest ludźmi. Dokumenty, zachowanie i zasady hotelu pomogą ci ich rozpoznać — ale jedna z zasad kłamie.</p>
+ <p class="er">Wpuść jednego z nich, a nikt nie zauważy różnicy.</p>
+ <p class="mu" style="font-size:12px">Zalecane: słuchawki i ciemny pokój. Gra zawiera nagłe dźwięki i migające obrazy.</p>${volH()}`,
+ [...(cn?[[cn,cont]]:[]),[cn?'Nowa gra':'Zacznij pracę',cn?confirmNew:()=>newGame(1)]])}
 function nightIntro(){
  if(S.n>0&&Math.random()<0.6){S.rmN=S.n;S.rmAt=1+Math.floor(Math.random()*2)}else{S.rmN=-1;S.rmAt=-1}
- S.lightsOn = Math.random()<0.6;
- S.blood1 = Math.random()<0.5;
- S.blood2 = Math.random()<0.5;
- if (S.lightsOn && !S.blood1 && !S.blood2) S.blood1 = true;
+ S.lightsOn=true;S.blood1=false;S.blood2=false;
+ const ix=[1,2,3].sort(()=>Math.random()-.5);
+ S.evL=Math.random()<.7?ix[0]:-1;S.evB1=Math.random()<.7?ix[1]:-1;S.evB2=Math.random()<.5?ix[2]:-1;
  px=0; pz=-2.4; py=0; yaw=Math.PI; pitch=0;
  updateWorldState();
- modal(`<h2>Noc ${S.n+1} · ${D(S.n)}</h2>${RULES.filter(r=>r[1]==S.n).map(r=>`<p class="rule">📓 Nowa zasada w Notatniku (biurko przy wejściu):<br>„${r[0]}”</p>`).join('')}`,[['Do recepcji',show]])}
-function openP(id){if(rmActive)return;document.exitPointerLock&&document.exitPointerLock();$('#'+id).classList.add('on');refresh()}
+ modal(`<h2>Noc ${S.n+1} · ${D(S.n)}</h2>${RULES.filter(r=>r[1]==S.n).map(r=>`<p class="rule">📓 Nowa zasada w Notatniku (biurko przy wejściu):<br>„${r[0]}”</p>`).join('')}<p class="mu"><i>${NL[S.n]||''}</i></p>`,[['Do recepcji',show]])}
+function openP(id){if(rmActive)return;document.exitPointerLock&&document.exitPointerLock();$('#'+id).classList.add('on');if(id==='pcP')pcBeep();refresh()}
 function closeP(){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'))}
 function refresh(){const p=$('#pcP'),d=$('#dkP'),t=$('#dlgP');if(p.classList.contains('on'))p.innerHTML='<div class="pbox pc">'+pcH()+'</div>';if(d.classList.contains('on'))d.innerHTML='<div class="pbox dk">'+dkH()+'</div>';if(t.classList.contains('on'))t.innerHTML='<div class="pbox dk">'+dlgH()+'</div>'}
 const cur=()=>G[S.n*4+S.i],save=()=>ls.s(KEY,JSON.stringify(S));
-function reset(){px=0;pz=-2.4;py=0;yaw=Math.PI;pitch=0;flOn=false;dark=false;tpCd=0;if(rmActive)endRedMoon(true);if(A.fig)sc.remove(A.fig);if(A.mf)sc.remove(A.mf);A={ph:'gone'};$('#hud').hidden=false;$('#action-bar').style.display='flex';$('#action-bar').classList.remove('hide');}
-function newGame(){reset();S={ver:'v6',seed:Date.now()%1e9,n:0,i:0,susp:0,psyche:100,lightsOn:true,blood1:false,blood2:false,marks:{},reg:R0.map(x=>x.slice()),rep:[],tick:[],ok:0,bad:0,rmN:-1,rmAt:-1,sleepPending:false,usedLines:{}};G=gen(S.seed);updateWorldState();save();au();ls.g('wolga_tut')?nightIntro():tut(0,nightIntro)}
+function reset(){musVol(.2);px=0;pz=-2.4;py=0;yaw=Math.PI;pitch=0;flOn=false;dark=false;tpCd=0;if(rmActive)endRedMoon(true);if(A.fig)sc.remove(A.fig);if(A.mf)sc.remove(A.mf);A={ph:'gone'};$('#hud').hidden=false;$('#action-bar').style.display='flex';$('#action-bar').classList.remove('hide');}
+function newGame(lore){reset();S={ver:'v6',seed:Date.now()%1e9,n:0,i:0,susp:0,psyche:100,lightsOn:true,blood1:false,blood2:false,marks:{},reg:R0.map(x=>x.slice()),rep:[],tick:[],ok:0,bad:0,rmN:-1,rmAt:-1,sleepPending:false,usedLines:{}};G=gen(S.seed);updateWorldState();save();au();const go=()=>ls.g('wolga_tut')?nightIntro():tut(0,nightIntro);lore===1?prologue(go):go()}
 function cont(){try{S=JSON.parse(ls.g(KEY));if(S.ver!=='v6')throw 'old';if(!S.usedLines)S.usedLines={};G=gen(S.seed);if(S.rmN===undefined)S.rmN=-1;if(S.rmAt===undefined)S.rmAt=-1;reset();updateWorldState();au();show()}catch(e){newGame()}}
 function show(){
  if(!S)return;
@@ -819,7 +972,7 @@ function show(){
  const mf=mk(g,{rf:1,alt:g.sg.includes('mirror')?1:-1});
  mf.position.set(4.7,0,1.5);mf.rotation.y=-Math.PI/2;mf.visible=mirOn=false;sc.add(mf);
  A={g,fig:f,mf,ph:'in',wp:[{x:0,z:dz},{x:0,z:.5}],wpIdx:0,p:0,ps:1.7,dir:1};
- talk=0;msg='';rpOpen=false;talkTopic=null;puffs.forEach(p=>sc.remove(p.s));puffs=[];tone(80,.5,'square',.06);render();
+ talk=0;msg='';rpOpen=false;talkTopic=null;puffs.forEach(p=>sc.remove(p.s));puffs=[];tone(80,.5,'square',.06);noiseSweep(180,420,.7,.06,'bandpass');tone(50,.2,'sine',.1,30);render();
  }catch(e){console.error(e);newGame();}
 }
 function docsH(g){const h=(f,v)=>`<b${S.rep.includes(f)&&g.bad==f?' class="hl"':''}>${v}</b>`;
@@ -830,21 +983,30 @@ function pcH(){const g=cur(),on=A.ph=='in'||A.ph=='idle',id=A.ph=='idle';
  return `<div class="hd"><b>💻 TERMINAL RECEPCJI · gość ${S.i+1}/4</b><button data-a="x">✕</button></div>`+(on?docsH(g)+`<div class="row"><button data-a="rp">⚠ Zgłoś sprzeczność</button></div>${rpOpen?`<div class="row">${FIELDS.map(f=>`<button data-a="rep" data-v="${f}"${S.rep.includes(f)?' disabled':''}>${f}</button>`).join('')}</div>`:''}${msg?`<p class="msg">${msg}</p>`:''}<div class="row"><button class="no" data-a="deny"${id?'':' disabled'}>❌ Odmów</button><button class="go" data-a="allow"${id?'':' disabled'}>✅ Wpuść</button></div>${id?'':'<p class="mu">Poczekaj, aż gość podejdzie do lady.</p>'}`:'<p>Czekasz na gościa…</p>')}
 function dkH(){const mk2=(i,v,t)=>`<button data-a="mark" data-i="${i}" data-v="${v}" class="${S.marks[i]==v?'sel':''}">${t}</button>`;
  return `<div class="hd"><b>📖 BIURKO PRZY WEJŚCIU</b><button data-a="x">✕</button></div><div class="pn"><h3>Księga Rejestru</h3><ul class="reg">${S.reg.slice().reverse().map(e=>`<li>${e[0]} · pok. ${e[1]} · ${e[2]} · <span class="st ${e[3]}">WOŁGA</span></li>`).join('')}</ul></div>
-<div class="pn"><h3>Notatnik</h3><div class="row sm">${FIELDS.map(f=>`<button data-a="tick" data-v="${f}" class="${S.tick.includes(f)?'sel':''}">${S.tick.includes(f)?'☑':'☐'} ${f}</button>`).join('')}</div>
-<ul>${RULES.map((r,i)=>r[1]<=S.n?`<li>${r[0]}<br>${mk2(i,'ok','✔ potwierdzona')}${mk2(i,'sus','❓ podejrzana')}</li>`:'').join('')}</ul>
+<div class="pn"><h3>Notatnik</h3>
+<p class="mu">Robocza lista gościa (czyści się po decyzji).</p>
+<p class="mu"><b>Sprzeczności w dokumentach:</b></p><div class="row sm">${FIELDS.map(f=>`<button data-a="tick" data-v="${f}" class="${S.tick.includes(f)?'sel':''}">${S.tick.includes(f)?'☑':'☐'} ${f}</button>`).join('')}</div>
+<p class="mu"><b>Dziwne objawy:</b></p><div class="row sm">${Object.keys(CLN).map(k=>`<button data-a="tick" data-v="${k}" class="${S.tick.includes(k)?'sel':''}">${S.tick.includes(k)?'☑':'☐'} ${NM[k][0]} ${CLN[k]}</button>`).join('')}</div>
+<p class="mu">Zaznaczone: ${S.tick.length}</p>
+</div>
+<div class="pn"><h3>Zasady hotelu</h3>
+<p class="mu">Jedna z nich kłamie. Wskaż tę, której nie ufasz — rozliczymy to na końcu.</p>
+<ul>${RULES.map((r,i)=>r[1]<=S.n?`<li>${r[0]}<br><button data-a="mark" data-v="${i}" class="${S.marks.sus===i?'sel':''}">${S.marks.sus===i?'🔎 Uważam, że kłamie':'Ta zasada kłamie?'}</button></li>`:'').join('')}</ul>
 </div>`}
+const CLN={teeth:'zęby',breath:'oddech',shadow:'cień',pupil:'źrenice',cloth:'ubranie',mirror:'lustro'};
+const verdict=()=>S.marks&&S.marks.sus!=null?(S.marks.sus===0?'<p class="ok">W Notatniku trafnie wskazałeś fałszywą zasadę.</p>':`<p class="er">W Notatniku podejrzewałeś zasadę nr ${S.marks.sus+1}, ale kłamała inna.</p>`):'<p class="mu">Nie wskazałeś w Notatniku żadnej podejrzanej zasady.</p>';
 function render(){if(!S)return;
  $('#hn').textContent=S.sleepPending?'🌙 Idź spać (łóżko w schronie)':`Noc ${S.n+1}, gość ${S.i+1}/4`;
- $('#sf').style.width=S.susp+'%';$('#st').textContent=S.susp+'%';
- $('#pf').style.width=S.psyche+'%';$('#pt').textContent=S.psyche+'%';
+ $('#sf').style.width=S.susp+'%';$('#st').textContent='👁 Podejrzliwość '+S.susp+'%';
+ $('#pf').style.width=S.psyche+'%';$('#pt').textContent='🧠 Psychika '+S.psyche+'%';
  refresh();save()}
 function bx(g){return{imię:'imię na karcie różni się od dowodu',nazwisko:'nazwisko w rezerwacji różni się od dowodu',data:'data przyjazdu z przyszłości',pokój:g.room==g.croom?'pokój numer 13 jest zakazany':'numer pokoju różni się w rezerwacji i karcie',pieczęć:'fałszywa pieczęć „WOLGA” zamiast „WOŁGA”',podpis:'podpis nie pasuje do nazwiska z dowodu'}[g.bad]}
 const sigs=g=>`<ul>${g.sg.map(k=>`<li>${NM[k][0]} ${NM[k][1]}</li>`).join('')}${g.bad?`<li>📄 ${bx(g)}</li>`:''}</ul>${g.t=='r'?'<p class="er">Czerwona pieczęć nie gwarantuje człowieka — zasada nr 1 jest FAŁSZYWA.</p>':''}`;
 function decide(allow){if(A.ph!='idle')return;const g=cur();closeP();A.ph='out';A.dir=allow?1:-1;A.done=()=>allow&&g.nh?finale(g):outcome(allow,g)}
-function outcome(allow,g){let ex;const fa=g.fa?`<p>Fałszywy alarm: ${FAT[g.fa]} — to nie poszlaka.</p>`:'';
+function outcome(allow,g){let ex;const fa='';
  if(allow){S.susp=Math.max(0,S.susp-5);S.ok++;S.reg.push([g.fn+' '+g.sn,g.croom,g.cdate,g.col]);ex=`<p class="ok">Zwykły człowiek (−5% podejrzliwości).</p>${fa}`}
- else if(g.nh){S.ok++;ex=`<p class="ok">Słusznie. To nie człowiek:</p>${sigs(g)}`}
- else{S.susp+=20;S.bad++;glitch();ex=`<p class="er">To był człowiek, bez poszlak (+20% podejrzliwości).</p>${fa}`}
+ else if(g.nh){S.ok++;psy(3);ex=`<p class="ok">Słusznie. To nie był człowiek.</p>`}
+ else{S.susp+=20;S.bad++;psy(-8);glitch();ex=`<p class="er">To był człowiek, bez poszlak (+20% podejrzliwości).</p>${fa}`}
  S.i++;let ne=false;if(S.i>3){S.i=0;S.n++;ne=true}
  S.rep=[];S.tick=[];rpOpen=false;msg='';S.sleepPending=ne;save();
  modal(`<h2>${allow?'✅ Wpuszczasz':'❌ Odmawiasz'}: ${g.fn} ${g.sn}</h2>${ex}`,[['Dalej',()=>after(ne)]])}
@@ -852,19 +1014,22 @@ function after(ne){
  if(S.susp>=100)return fired();
  if(S.n>4)return win();
  if(ne){render();toast('🛏️ Noc dobiegła końca. Sprawdź hotel (światła, krew) i idź spać.');return}
- if(Math.random()<.6){toast(EV[Math.random()*EV.length|0]);[sfx.knock,sfx.howl,sfx.creak][Math.random()*3|0]()}
- if(Math.random()<.3)setTimeout(()=>doJumpscare(),3000+Math.random()*4000);
+ let evF=false;
+ if(S.i===S.evL){S.lightsOn=false;evF=true;updateWorldState();sfx.creak();glitch();toast('💡 Światło na korytarzach zgasło…')}
+ if(S.i===S.evB1){S.blood1=true;evF=true;updateWorldState();tone(300,.08,'sine',.05);toast('Coś kapnęło na parterze…')}
+ if(S.i===S.evB2){S.blood2=true;evF=true;updateWorldState();tone(300,.08,'sine',.05);toast('Coś kapnęło na piętrze…')}
+ if(!evF&&Math.random()<.6){toast(EV[Math.random()*EV.length|0]);[sfx.knock,sfx.howl,sfx.creak][Math.random()*3|0]()}
  show()}
 function fired(){ls.d(KEY);glitch();modal(`<h2>Wylatujesz z pracy</h2><p>Zbyt wielu gości odeszło w śnieg. Właściciel odbiera ci klucze.</p>`,[['Zagraj ponownie',newGame]])}
-function win(){ls.d(KEY);modal(`<h2>Świt</h2><p>Przetrwałeś pięć nocy. Na drodze pojawia się pług.</p><p>Dobre decyzje: ${S.ok}/20 · Podejrzliwość: ${S.susp}% · Psychika: ${S.psyche}%</p><p class="mu">Fałszywa zasada: „Goście z czerwoną pieczęcią są zawsze normalni.”</p>`,[['Zagraj ponownie',newGame]])}
+function win(){ls.d(KEY);modal(`<h2>Świt</h2><p>Przetrwałeś pięć nocy. Na drodze pojawia się pług.</p><p class="mu"><i>Rano w Księdze brakuje jednej strony. Na marginesie, twoim pismem: „Ktoś musi czuwać.”</i></p><p>Dobre decyzje: ${S.ok}/20 · Podejrzliwość: ${S.susp}% · Psychika: ${S.psyche}%</p><p class="mu">Fałszywa zasada: „Goście z czerwoną pieczęcią są zawsze normalni.”</p>${verdict()}`,[['Zagraj ponownie',newGame]])}
 function finale(g){ls.d(KEY);document.exitPointerLock&&document.exitPointerLock();const o=$('#ov');o.className='on fin';o.onclick=null;o.innerHTML='<div class="box"></div>';const b=o.firstChild,N=2300,
  L=['Drzwi zamykają się za gościem.','Światło gaśnie.','Radio przestaje szumieć.','Za plecami słyszysz własny głos, dobiegający z korytarza.','Recepcjonista zmienił się o 03:47. Nikt tego nie zauważył.'];
  sfx.creak();L.forEach((t,i)=>setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<p${i==4?' class="glt"':''}>${t}</p>`);if(i==1)dark=true;if(i==2)sfx.hush();if(i==3)sfx.howl();if(i==4){glitch();tone(50,1.5,'sawtooth',.1,30)}},i*N));
- setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<div style="text-align:left;font-size:1rem">Przeoczone sygnały (${g.fn} ${g.sn}):${sigs(g)}</div><div class="bt"><button>Zagraj ponownie</button></div>`);o.onclick=e=>{if(e.target.closest('button'))newGame()}},L.length*N+1200)}
+ setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<div style="text-align:left;font-size:1rem">Przeoczone sygnały (${g.fn} ${g.sn}):${sigs(g)}${verdict()}</div><div class="bt"><button>Zagraj ponownie</button></div>`);o.onclick=e=>{if(e.target.closest('button'))newGame()}},L.length*N+1200)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;au();const a=b.dataset.a,v=b.dataset.v;
  if(a=='f'){flOn=!flOn;return}if(a=='e')return act();if(a=='z'){zoom=!zoom;return}
- if(a=='pause'){if(rmActive){toast('Nie teraz! Biegnij do schronu!');return}return modal('<h2>Pauza</h2><p>Radio szumi. Mróz czeka za drzwiami.</p>',[['Wznów'],['Menu główne',home],...(S&&!rmActive?[['🌕 Test: Czerwony Księżyc',()=>{closeP();setTimeout(startRedMoon,400)}]]:[])])}
- if(a=='snd')return tgl();if(a=='help'){if(rmActive){toast('Nie teraz! Biegnij!');return}return tut(0)}if(a=='x')return closeP();
+ if(a=='pause'){if(rmActive){toast('Nie teraz! Biegnij do schronu!');return}return modal('<h2>Pauza</h2><p>Radio szumi. Mróz czeka za drzwiami.</p>${volH()}',[['Wznów'],['Menu główne',home]])}
+ if(a=='x')return closeP();
  if(!S)return;const g=cur();
  if(a=='allow'||a=='deny')return decide(a=='allow');
  if(a=='talk'){
@@ -876,9 +1041,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='rep'){if(S.rep.includes(v))return;S.rep.push(v);rpOpen=false;
   if(g.bad==v)msg=`✔ Sprzeczność w polu „${v}”. Możesz odmówić.`;else{S.susp=Math.min(100,S.susp+15);glitch();msg=`✖ Pole „${v}” się zgadza. +15% podejrzliwości.`}}
  else if(a=='tick')S.tick=S.tick.includes(v)?S.tick.filter(x=>x!=v):[...S.tick,v];
- else if(a=='mark')S.marks[b.dataset.i]=S.marks[b.dataset.i]==v?null:v;
+ else if(a=='mark'){const i=+v;S.marks.sus=S.marks.sus===i?null:i}
  render();if(S.susp>=100)fired()});
-$('#bs').textContent=snd?'🔊':'🔇';
 requestAnimationFrame(loop);home();
 </script>
 </body>

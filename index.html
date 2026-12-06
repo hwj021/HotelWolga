@@ -115,7 +115,8 @@ const KEY='wolga_save_v6',D=n=>(14+n)+'.12',FIELDS=['imię','nazwisko','data','p
 const MODES={
  easy:{n:'Easy',lives:2,sp:1,scare:1,ev:.7,rm:.6,tm:12,spd:1,amb:1,xe:0,jsf:1},
  hard:{n:'Hard',lives:1,sp:1.25,scare:.4,ev:.95,rm:.9,tm:10,spd:1.3,amb:.6,xe:.35,jsf:3}};
-const M=()=>MODES[S&&S.mode]||MODES.easy;
+const RAMP=[0,.35,.6,.8,1];
+const M=()=>{const m=MODES[S&&S.mode]||MODES.easy;if(m!==MODES.hard)return m;const r=RAMP[Math.min(4,S.n||0)],e=MODES.easy,o={};for(const k in m)o[k]=(typeof m[k]==='number'&&k!=='lives')?e[k]+(m[k]-e[k])*r:m[k];return o};
 function lifeHud(){const m=M(),l=Math.max(0,S.lives||0);$('#lv').textContent='❤'.repeat(l)+'🖤'.repeat(Math.max(0,m.lives-l))}
 let S,G,msg='',rpOpen=false,snd=true,AC,ng,A={ph:'gone'},T=0,last=0,flOn=false,zoom=false,talk=0,mirOn=false,puffs=[],pt=0,talkTopic=null,tpCd=0,scareCd=0;
 let rmActive=false,rmTimer=0,sirenOsc=null,sirenLfo=null,sirenGain=null;
@@ -128,7 +129,7 @@ const R0=[['Borys Czernow',7,'12.12','black'],['Anna Lebiediewa',3,'13.12','red'
 const EV=['Za oknem coś stoi w śniegu i się nie rusza.','Pies na zapleczu warczy, ale nic tam nie ma.','Radio mówi twoje imię: „Pawieł Zimin…”','Na piętrze ktoś chodzi. Na piętrze nikogo nie ma.'];
 const TUT=[
  '🚶 WASD lub joystick — chodzenie (Shift — bieg), mysz lub palec — rozglądanie. E / ✋ — użyj tego, na co patrzysz. Dokumenty gościa są na komputerze na ladzie.',
- '📖 Przy wejściu stoi biurko z Księgą Rejestru i Notatnikiem. Goście wychodzą z korytarza po prawej. 🔦 F — latarka. 🪞 Lustro na prawej ścianie. 💬 Naciśnij E na gościu — porozmawiaj z nim (4 tematy). Prawy przycisk / Z / 🔍 — lupa.',
+ '📖 Przy wejściu stoi biurko z Księgą Rejestru, Notatnikiem i kalendarzem z dzisiejszą datą (sprawdzaj nim daty przyjazdu). Goście wychodzą z korytarza po prawej. 🔦 F — latarka. 🪞 Lustro na prawej ścianie. 💬 Naciśnij E na gościu — porozmawiaj z nim (4 tematy). Prawy przycisk / Z / 🔍 — lupa.',
  '🌕 CZERWONY KSIĘŻYC — czasem w nocy zawyje alarm i niebo zrobi się czerwone. Biegnij do SCHRONU — to osobny pokój w prawym tylnym rogu lobby (drzwi z tabliczką „SCHRON”, zielona strefa na podłodze). Coś wchodzi z korytarza i idzie prosto na Ciebie — w schronie się zatrzyma. Jeśli nie zdążysz w 12 sekund — zginiesz.',
  '🧹 PRZED SNEM: Sprawdź oba piętra (schody w lobby, niebieski znacznik). Upewnij się, że na korytarzach pali się światło (żółty włącznik) i nie ma krwi (posprzątaj E). Zaniedbanie obniży twoją psychikę. Odnawia ją spokojny sen; obniżają ją strachy i krzywdzenie niewinnych. Przy zerze przegrywasz.',
  '✅ Decyzję podejmujesz na komputerze. Wpuszczenie potwora kończy grę. Jedna zasada hotelu kłamie. Po czterech gościach połóż się spać na łóżku w schronie, aby rozpocząć kolejną noc.'
@@ -293,7 +294,7 @@ function addScareFig(x,y,z,ry,life){
   const L=new THREE.PointLight(0xff4030,1.8,5);L.position.set(0,1.7,.8);f.add(L);
   sc.add(f);scFigs.push({o:f,t:life});return f}
 function doJumpscare(kind,force){
-  if(!S||(S.n<1&&S.mode!=='hard'))return; // pierwsza noc bez jumpscarów (poza trybem trudnym)
+  if(!S||S.n<1)return; // pierwsza noc bez jumpscarów
   if(!force&&(scareCd>0||busy()||rmActive))return;
   scareCd=Math.round(75*M().scare);psy(-4);
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
@@ -352,8 +353,8 @@ function ambTick(dt){
   if(!S||busy()||rmActive||!snd||!AC)return;
   ambT-=dt;if(ambT>0)return;
   const p=S.psyche;ambT=Math.max(4*M().amb,(7+Math.random()*13-(100-p)*.06)*M().amb);
-  const pool=(S.n<1&&S.mode!=='hard')?['wind','creak']:['wind','creak','thump','static','upsteps','whisper'];
-  if((S.n>=1||S.mode==='hard')&&p<60)pool.push('whisper','whisper');
+  const pool=S.n<1?['wind','creak']:['wind','creak','thump','static','upsteps','whisper'];
+  if(S.n>=1&&p<60)pool.push('whisper','whisper');
   if(S.n>=1&&p<40)pool.push('whisper','upsteps');
   AMB[pool[Math.random()*pool.length|0]]()}
 function psy(d){S.psyche=Math.max(0,Math.min(100,S.psyche+d));$('#pf').style.width=S.psyche+'%';$('#pt').textContent='🧠 Psychika '+S.psyche+'%';save()}
@@ -361,7 +362,7 @@ function madEnd(){
  if(S.lives>1){S.lives--;S.mad=0;S.psyche=35;psy(0);glitch();render();
   modal(`<h2>Załamanie nerwów</h2><p>Szepty cichną dopiero, gdy zimna woda spływa ci po twarzy. Wracasz do siebie, ale coś zostało w głowie.</p><p class="er">Tracisz życie — zostało ${S.lives}. Psychika: 35%.</p>`,[['Dalej']]);return}
  ls.d(KEY);document.exitPointerLock&&document.exitPointerLock();glitch();
-  modal('<h2>Szepty wygrały</h2><p>Przestajesz odróżniać gości od głosów w głowie. Rano znajdują cię za ladą — siedzisz i uśmiechasz się do pustego korytarza.</p>',[['Zagraj ponownie',newGame]])}
+  modal('<h2>Szepty wygrały</h2><p>Przestajesz odróżniać gości od głosów w głowie. Rano znajdują cię za ladą — siedzisz i uśmiechasz się do pustego korytarza.</p>'+endTag('mad'),[['Zagraj ponownie',newGame]])}
 function psycheTick(dt){
   scareCd=Math.max(0,scareCd-dt);
   const p=S.psyche;
@@ -423,7 +424,7 @@ function mirTick(dt){
     if(mirG<=0){if(mirFig){sc.remove(mirFig);mirFig=null}mir.material.emissive.setHex(0x0c141c)}
     return}
   mirCd-=dt;
-  if(!S||(S.n<1&&S.mode!=='hard')||busy()||rmActive||mirOn||A.ph==='idle'||py>.5||mirCd>0)return;
+  if(!S||S.n<1||busy()||rmActive||mirOn||A.ph==='idle'||py>.5||mirCd>0)return;
   mirRay.setFromCamera(C0,cam);
   const h=mirRay.intersectObject(mir)[0];
   if(!h||h.distance>7){mirT=0;return}
@@ -562,6 +563,18 @@ const mir=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.2),new THREE.MeshStandard
 box(.1,2.3,1.5,0x6b4a2a,4.92,1.2,1.5);
 const dk=new THREE.Group();sc.add(dk);dk.userData.act='desk';box(1.8,.9,.7,0x5a3f26,3.2,.45,3,dk);box(.55,.05,.38,0xd8c39b,2.9,.93,3,dk);box(.5,.04,.34,0x7a2a22,3.55,.92,3,dk);
 const dl=new THREE.PointLight(0xffb060,.9,5);dl.position.set(3.2,1.9,2.7);sc.add(dl);
+// kalendarz z aktualną datą
+const calC=document.createElement('canvas');calC.width=256;calC.height=320;const calT=new THREE.CanvasTexture(calC);
+function drawCal(){const x=calC.getContext('2d'),n=S?S.n:0,dd=D(n).split('.')[0];
+ x.fillStyle='#e8dcc0';x.fillRect(0,0,256,320);x.fillStyle='#8a1f1a';x.fillRect(0,0,256,70);
+ x.fillStyle='#f3e8cc';x.font='bold 30px Georgia';x.textAlign='center';x.textBaseline='middle';x.fillText('GRUDZIEŃ',128,36);
+ x.fillStyle='#2b1a0c';x.font='bold 130px Georgia';x.fillText(dd,128,175);
+ x.font='italic 22px Georgia';x.fillStyle='#6a5030';x.fillText('noc '+(n+1)+' z 5',128,278);
+ x.strokeStyle='#8a7550';x.lineWidth=4;x.strokeRect(2,2,252,316);calT.needsUpdate=true}
+const calG=new THREE.Group();calG.position.set(3.95,.9,2.8);dk.add(calG);
+box(.3,.015,.14,0x3a2a1a,0,.0075,0,calG);
+const calM=new THREE.Mesh(new THREE.PlaneGeometry(.26,.32),new THREE.MeshStandardMaterial({map:calT,roughness:.9}));calM.position.set(0,.18,0);calM.rotation.set(.12,Math.PI,0);calG.add(calM);
+drawCal();
 
 // SCHRON
 const SHL={x0:2.58,x1:4.85,z0:-4.85,z1:-3.0};
@@ -896,6 +909,7 @@ function stepGuest(dt){const a=A;if(!a.fig||a.ph=='gone')return;const f=a.fig,m=
  if(open&&!a.g.sg.includes('breath')){pt-=dt;if(pt<=0){pt=.55;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false}));m.hd.localToWorld(sp.position.set(0,-.05,.15));sc.add(sp);puffs.push({s:sp,l:1})}}}
 
 function updateWorldState(){
+ drawCal();
  lamp.intensity=S.lightsOn?.9:0;amb.intensity=S.lightsOn?.32:.02;
  lights1.forEach(o=>{o.l.intensity=S.lightsOn?.35:0;o.b.material.color.setHex(S.lightsOn?0xffcc88:0x222222)});
  lights2.forEach(o=>{o.l.intensity=S.lightsOn?.35:0;o.b.material.color.setHex(S.lightsOn?0xffcc88:0x222222)});
@@ -933,7 +947,7 @@ function deathScreenRM(){
  const o=$('#ov');o.className='on fin';o.onclick=null;o.innerHTML='<div class="box"></div>';const b=o.firstChild;
  const L=['Księżyc wisi nisko nad hotelem.','Czerwone światło wypełnia korytarz.','Twoje ciało zostaje na środku lobby.','Rano ktoś inny zajmie twoje miejsce za ladą.'];
  sfx.creak();L.forEach((t,i)=>setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<p${i===L.length-1?' class="glt"':''}>${t}</p>`);if(i===1)tone(50,1.2,'sawtooth',.1,25);if(i===L.length-1){glitch();tone(30,2,'sawtooth',.12,15)}},i*1700));
- setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<div class="bt"><button>Zagraj ponownie</button></div>`);o.onclick=e=>{if(e.target.closest('button'))newGame()}},L.length*1700+1000);
+ setTimeout(()=>{b.insertAdjacentHTML('beforeend',`${endTag('moon')}<div class="bt"><button>Zagraj ponownie</button></div>`);o.onclick=e=>{if(e.target.closest('button'))newGame()}},L.length*1700+1000);
 }
 
 function openTalk(){
@@ -1019,7 +1033,7 @@ function loop(now){
   let m=.94+.06*Math.sin(T*19+Math.sin(T*2.3)*5);if(lfkD>0){lfkD-=dt;m*=Math.random()<.5?.1:1}
   lamp.intensity=.9*m;amb.intensity=.32*(.8+.2*m);lights1.forEach(o=>o.l.intensity=.35*m);lights2.forEach(o=>o.l.intensity=.35*m)}
  scFigs=scFigs.filter(o=>{o.t-=dt;if(o.t<=0){sc.remove(o.o);return false}return true});
- if(S&&(S.n>0||S.mode==='hard')&&!busy()&&!rmActive&&!S.sleepPending){scNext-=dt;if(scNext<=0){const k=M().scare;scNext=Math.max(90*k,(120+Math.random()*120-S.n*10)*k);randomScare()}}
+ if(S&&S.n>0&&!busy()&&!rmActive&&!S.sleepPending){scNext-=dt;if(scNext<=0){const k=M().scare;scNext=Math.max(90*k,(120+Math.random()*120-S.n*10)*k);randomScare()}}
  stepGuest(dt);
  const sp=snow.geometry.attributes.position.array;
  for(let i=0;i<sp.length;i+=3){sp[i+1]-=dt*1.2;sp[i]+=Math.sin(T+i)*dt*0.2;if(sp[i+1]<-0.5){sp[i+1]=8;sp[i]=-25+Math.random()*19;sp[i+2]=-10+Math.random()*15}}
@@ -1048,8 +1062,8 @@ function prologue(done){
  o.innerHTML=`<div class="box">${L.map((t,i)=>`<p style="animation-delay:${i*1.8}s">${t}</p>`).join('')}<div class="bt" style="opacity:0;animation:fi 1s ${L.length*1.8}s forwards"><button>${done===home?'Wróć do menu':'Zacznij pracę'}</button></div><p class="mu" data-skip="1" style="animation-delay:.6s;font-size:13px;cursor:pointer">pomiń</p></div>`;
  o.onclick=e=>{if(e.target.closest('button')||e.target.closest('[data-skip]')){o.className='';ls.s('wolga_lore','1');au();done&&done()}}}
 function modeSelect(){modal(`<h2>Wybierz tryb</h2>
-<p><b>🟢 Easy</b> — pełna rozgrywka z jednym dodatkowym życiem (2 życia). Jeden błąd (wpuszczony potwór, Czerwony Księżyc, zwolnienie, załamanie nerwów) nie kończy gry. Dla pierwszego podejścia i testów. Jumpscare’y i strachy działają normalnie.</p>
-<p><b>🔴 Hard</b> — jedno życie. Więcej jumpscare’ów (także w 1. nocy), częstsze awarie światła, krew i Czerwone Księżyce, krótszy czas na schron, szybszy stalker, wyższe kary.</p>`,
+<p><b>🟢 Easy</b> — pełna rozgrywka z jednym dodatkowym życiem (2 życia). Jeden błąd (wpuszczony potwór, Czerwony Księżyc, zwolnienie, załamanie nerwów) nie kończy gry. Dla pierwszego podejścia i testów. 1. noc to wprowadzenie bez jumpscare’ów i Czerwonego Księżyca, potem robi się coraz trudniej.</p>
+<p><b>🔴 Hard</b> — jedno życie. Trudność rośnie z każdą nocą: 1. noc to spokojne wprowadzenie, potem coraz więcej jumpscare’ów, awarii światła, krwi i Czerwonych Księżyców, coraz krótszy czas na schron, szybszy stalker i wyższe kary.</p>`,
  [['🟢 Easy',()=>newGame(1,'easy')],['🔴 Hard',()=>newGame(1,'hard')],['Wróć',home]])}
 function confirmNew(){modal('<h2>Zacząć od nowa?</h2><p>Obecny zapis zostanie usunięty.</p>',[['Tak, od nowa',modeSelect],['Wróć',home]])}
 function home(){$('#hud').hidden=true;$('#action-bar').style.display='none';closeP();if(rmActive)endRedMoon(true);
@@ -1059,10 +1073,10 @@ function home(){$('#hud').hidden=true;$('#action-bar').style.display='none';clos
  <p>Koniec drogi, radio szumi. Jesteś nocnym recepcjonistą i masz przetrwać pięć nocy.</p>
  <p>Część gości nie jest ludźmi. Dokumenty, zachowanie i zasady hotelu pomogą ci ich rozpoznać — ale jedna z zasad kłamie.</p>
  <p class="er">Wpuść jednego z nich, a nikt nie zauważy różnicy.</p>
- <p class="mu" style="font-size:12px">Zalecane: słuchawki i ciemny pokój. Gra zawiera nagłe dźwięki i migające obrazy.</p>${volH()}`,
+ <p class="mu" style="font-size:12px">Zalecane: słuchawki i ciemny pokój. Gra zawiera nagłe dźwięki i migające obrazy.</p><p class="mu" style="font-size:12px">🏁 Odkryte zakończenia: ${endCount()}/11</p>${volH()}`,
  [...(cn?[[cn,cont]]:[]),[cn?'Nowa gra':'Zacznij pracę',cn?confirmNew:modeSelect]])}
 function nightIntro(){
- if((S.n>0||S.mode==='hard')&&Math.random()<M().rm){S.rmN=S.n;S.rmAt=1+Math.floor(Math.random()*2)}else{S.rmN=-1;S.rmAt=-1}
+ if(S.n>0&&Math.random()<M().rm*([0,.7,.85,1,1][S.n]||1)){S.rmN=S.n;S.rmAt=1+Math.floor(Math.random()*2)}else{S.rmN=-1;S.rmAt=-1}
  S.lightsOn=true;S.blood1=false;S.blood2=false;
  const ix=[1,2,3].sort(()=>Math.random()-.5);
  const ev=M().ev;S.evL=Math.random()<ev?ix[0]:-1;S.evB1=Math.random()<ev?ix[1]:-1;S.evB2=Math.random()<ev*.72?ix[2]:-1;
@@ -1097,7 +1111,7 @@ function docsH(g){const h=(f,v)=>`<b${S.rep.includes(f)&&g.bad==f?' class="hl"':
 function pcH(){const g=cur(),on=A.ph=='in'||A.ph=='idle',id=A.ph=='idle';
  return `<div class="hd"><b>💻 TERMINAL RECEPCJI · gość ${S.i+1}/4</b><button data-a="x">✕</button></div>`+(on?docsH(g)+`<div class="row"><button data-a="rp">⚠ Zgłoś sprzeczność</button></div>${rpOpen?`<div class="row">${FIELDS.map(f=>`<button data-a="rep" data-v="${f}"${S.rep.includes(f)?' disabled':''}>${f}</button>`).join('')}</div>`:''}${msg?`<p class="msg">${msg}</p>`:''}<div class="row"><button class="no" data-a="deny"${id?'':' disabled'}>❌ Odmów</button><button class="go" data-a="allow"${id?'':' disabled'}>✅ Wpuść</button></div>${id?'':'<p class="mu">Poczekaj, aż gość podejdzie do lady.</p>'}`:'<p>Czekasz na gościa…</p>')}
 function dkH(){const mk2=(i,v,t)=>`<button data-a="mark" data-i="${i}" data-v="${v}" class="${S.marks[i]==v?'sel':''}">${t}</button>`;
- return `<div class="hd"><b>📖 BIURKO PRZY WEJŚCIU</b><button data-a="x">✕</button></div><div class="pn"><h3>Księga Rejestru</h3><ul class="reg">${S.reg.slice().reverse().map(e=>`<li>${e[0]} · pok. ${e[1]} · ${e[2]} · <span class="st ${e[3]}">WOŁGA</span></li>`).join('')}</ul></div>
+ return `<div class="hd"><b>📖 BIURKO PRZY WEJŚCIU · 📅 ${D(S.n)}</b><button data-a="x">✕</button></div><div class="pn"><h3>Księga Rejestru</h3><ul class="reg">${S.reg.slice().reverse().map(e=>`<li>${e[0]} · pok. ${e[1]} · ${e[2]} · <span class="st ${e[3]}">WOŁGA</span></li>`).join('')}</ul></div>
 <div class="pn"><h3>Notatnik</h3>
 <p class="mu">Robocza lista gościa (czyści się po decyzji).</p>
 <p class="mu"><b>Sprzeczności w dokumentach:</b></p><div class="row sm">${FIELDS.map(f=>`<button data-a="tick" data-v="${f}" class="${S.tick.includes(f)?'sel':''}">${S.tick.includes(f)?'☑':'☐'} ${f}</button>`).join('')}</div>
@@ -1143,12 +1157,23 @@ function after(ne){
 function fired(c){
  if(S.lives>1){S.lives--;S.susp=45;glitch();render();
   modal(`<h2>Ostatnie ostrzeżenie</h2><p>Właściciel dzwoni z pretensjami: zbyt wielu gości odeszło w śnieg. Jeszcze raz i stracisz posadę.</p><p class="er">Tracisz życie — zostało ${S.lives}. Podejrzliwość spada do 45%.</p>`,[['Dalej',c]]);return}
- ls.d(KEY);glitch();modal(`<h2>Wylatujesz z pracy</h2><p>Zbyt wielu gości odeszło w śnieg. Właściciel odbiera ci klucze.</p>`,[['Zagraj ponownie',newGame]])}
-function win(){ls.d(KEY);modal(`<h2>Świt</h2><p>Przetrwałeś pięć nocy. Na drodze pojawia się pług.</p><p class="mu"><i>Rano w Księdze brakuje jednej strony. Na marginesie, twoim pismem: „Ktoś musi czuwać.”</i></p><p>Tryb: ${M().n} · Życia: ${S.lives}/${M().lives}</p><p>Dobre decyzje: ${S.ok}/20 · Podejrzliwość: ${S.susp}% · Psychika: ${S.psyche}%</p><p class="mu">Fałszywa zasada: „Goście z czerwoną pieczęcią są zawsze normalni.”</p>${verdict()}`,[['Zagraj ponownie',newGame]])}
+ ls.d(KEY);glitch();modal(`<h2>Wylatujesz z pracy</h2><p>Zbyt wielu gości odeszło w śnieg. Właściciel odbiera ci klucze.</p>${endTag('fired')}`,[['Zagraj ponownie',newGame]])}
+const ENDS={true:'Prawdziwy świt',good:'Prawda w Księdze',wrong:'Zła zasada',thin:'Na włosku',broken:'Pusty poranek',scarred:'Blizny',dawn:'Świt',monster:'Recepcjonista się zmienił',fired:'Wylatujesz z pracy',mad:'Szepty wygrały',moon:'Czerwony Księżyc'};
+const endCount=()=>(ls.g('wolga_end')||'').split(',').filter(Boolean).length;
+function endTag(id){let a=(ls.g('wolga_end')||'').split(',').filter(Boolean);if(!a.includes(id)){a.push(id);ls.s('wolga_end',a.join(','))}
+ return `<p class="mu" style="margin-top:.8rem">🏁 Zakończenie: <b>${ENDS[id]}</b> · odkryte ${a.length}/${Object.keys(ENDS).length}</p>`}
+function win(){ls.d(KEY);const m=M(),ms=S.marks&&S.marks.sus;let id='dawn',T='Świt',tx='Przetrwałeś pięć nocy. Na drodze pojawia się pług.<br><i class="mu">Rano w Księdze brakuje jednej strony. Na marginesie, twoim pismem: „Ktoś musi czuwać.”</i>';
+ if(S.bad===0&&ms===0&&S.lives===m.lives&&S.psyche>=60){id='true';T='Prawdziwy świt';tx='Pług wjeżdża na podwórze o szóstej. Nikt nie wszedł do hotelu, kto nie powinien. W Księdze znajdujesz ostatnią stronę Arkadija, pustą. Dopisujesz trzy słowa: „Pierwsza zasada kłamała.” Po raz pierwszy od tygodnia radio milknie samo.'}
+ else if(S.psyche<30){id='broken';T='Pusty poranek';tx='Pług przyjeżdża, ale ty już go nie słyszysz. Kierowca pyta o imię. „Arkadij”, odpowiadasz. Potem: „Pawieł.” Potem nie wiesz. W lustrze w holu ktoś uśmiecha się pierwszy.'}
+ else if(S.susp>=70){id='thin';T='Na włosku';tx='Właściciel przyjeżdża razem z pługiem i długo liczy puste wpisy w Księdze. Zbyt wielu gości odeszło w śnieg. Zostawia ci klucze, ale zatrzymuje wypłatę i patrzy tak, jakby czekał na twój następny błąd.'}
+ else if(ms!=null&&ms!==0){id='wrong';T='Zła zasada';tx='Przetrwałeś, ale całą zmianę ufałeś nie tej zasadzie, co trzeba. Rano nowy recepcjonista czyta Notatnik na głos i powtarza kłamstwo numer jeden. Przez okno widzisz na drodze gościa z czerwoną pieczęcią. Uśmiecha się.'}
+ else if(ms===0){id='good';T='Prawda w Księdze';tx='Świt. W Notatniku podkreśliłeś właściwą zasadę. Następcy zostawiasz dopisek: „Pierwsza zasada kłamie. Nie ufaj pieczęciom.” Czy to coś zmieni, dowiesz się, gdy ktoś znowu zapuka.'}
+ else if(S.lives<m.lives){id='scarred';T='Blizny';tx='Pług przecina śnieg, a ty liczysz, ile razy cudem uszedłeś z życiem. Hotel pamięta każdy twój błąd. W lustrze twoje odbicie spóźnia się o sekundę.'}
+ modal(`<h2>${T}</h2><p>${tx}</p><p>Tryb: ${m.n} · Życia: ${S.lives}/${m.lives}</p><p>Dobre decyzje: ${S.ok}/20 · Podejrzliwość: ${S.susp}% · Psychika: ${S.psyche}%</p><p class="mu">Fałszywa zasada: „Goście z czerwoną pieczęcią są zawsze normalni.”</p>${verdict()}${endTag(id)}`,[['Zagraj ponownie',newGame]])}
 function finale(g){ls.d(KEY);document.exitPointerLock&&document.exitPointerLock();const o=$('#ov');o.className='on fin';o.onclick=null;o.innerHTML='<div class="box"></div>';const b=o.firstChild,N=2300,
  L=['Drzwi zamykają się za gościem.','Światło gaśnie.','Radio przestaje szumieć.','Za plecami słyszysz własny głos, dobiegający z korytarza.','Recepcjonista zmienił się o 03:47. Nikt tego nie zauważył.'];
  sfx.creak();L.forEach((t,i)=>setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<p${i==4?' class="glt"':''}>${t}</p>`);if(i==1)dark=true;if(i==2)sfx.hush();if(i==3)sfx.howl();if(i==4){glitch();tone(50,1.5,'sawtooth',.1,30)}},i*N));
- setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<div style="text-align:left;font-size:1rem">Przeoczone sygnały (${g.fn} ${g.sn}):${sigs(g)}${verdict()}</div><div class="bt"><button>Zagraj ponownie</button></div>`);o.onclick=e=>{if(e.target.closest('button'))newGame()}},L.length*N+1200)}
+ setTimeout(()=>{b.insertAdjacentHTML('beforeend',`<div style="text-align:left;font-size:1rem">Przeoczone sygnały (${g.fn} ${g.sn}):${sigs(g)}${verdict()}${endTag('monster')}</div><div class="bt"><button>Zagraj ponownie</button></div>`);o.onclick=e=>{if(e.target.closest('button'))newGame()}},L.length*N+1200)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;au();const a=b.dataset.a,v=b.dataset.v;
  if(a=='f'){flOn=!flOn;return}if(a=='e')return act();if(a=='z'){zoom=!zoom;return}
  if(a=='pause'){if(rmActive){toast('Nie teraz! Biegnij do schronu!');return}return modal('<h2>Pauza</h2><p>Radio szumi. Mróz czeka za drzwiami.</p>'+volH(),[['Wznów'],['Menu główne',home]])}

@@ -711,7 +711,7 @@ box(3.5,3,.2,WC,-3.25,1.5,3.5);box(3.5,3,.2,WC,3.25,1.5,3.5);box(3,.4,.2,WC,0,2.
 
 // KORYTARZ 1P
 const CZ0=3.5,CZ1=14,CL=(CZ0+CZ1)/2,CD=CZ1-CZ0;
-box(3,.1,CD,0x3b2815,0,-.05,CL);box(3,.1,CD,0x2a1d12,0,3.05,CL);box(.2,3,CD,WC,-1.6,1.5,CL);box(.2,3,CD,WC,1.6,1.5,CL);box(3.4,3,.2,WC,0,1.5,CZ1+.1);
+box(3,.1,CD,0x3b2815,0,-.05,CL);box(3,.1,CD,0x2a1d12,0,3.05,CL);box(.2,3,CD,WC,-1.6,1.5,CL);box(.2,3,CD,WC,1.6,1.5,CL);box(1.05,3,.2,WC,-1.175,1.5,CZ1+.1);box(1.05,3,.2,WC,1.175,1.5,CZ1+.1);box(1.3,.8,.2,WC,0,2.6,CZ1+.1);
 const doorZs=[5,7.5,10,12.5];
 doorZs.forEach(z=>{
   box(.12,2.2,.9,0x0a0605,-1.5,1.1,z);box(.15,.06,1,0x4a3320,-1.58,2.2,z);box(.15,2.25,.06,0x4a3320,-1.58,1.1,z-.48);box(.15,2.25,.06,0x4a3320,-1.58,1.1,z+.48);
@@ -725,7 +725,6 @@ doorZs.forEach((z,zi)=>[-1,1].forEach(sd=>{
   dLv.push({g:gp,a:0,k:zi*2+(sd==1?1:0),z,sd,was:false})}));
 const endD={a:0,was:false};
 box(.12,2.3,.14,0x2a1c10,-.65,1.15,CZ1-.02);box(.12,2.3,.14,0x2a1c10,.65,1.15,CZ1-.02);box(1.42,.12,.14,0x2a1c10,0,2.3,CZ1-.02);
-const outP=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.22),new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=8;c.height=64;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#05080e');gr.addColorStop(1,'#0c1118');x.fillStyle=gr;x.fillRect(0,0,8,64);return new THREE.CanvasTexture(c)})()}));outP.position.set(0,1.11,CZ1-.012);outP.rotation.y=Math.PI;sc.add(outP);
 const endL=[-1,1].map(sd=>{const gp=new THREE.Group();gp.position.set(sd*.6,0,CZ1-.06);sc.add(gp);box(.58,2.2,.05,0x4a3320,-sd*.3,1.1,0,gp);box(.04,.3,.04,0xc8b070,-sd*.5,1.05,-.04,gp);return {g:gp,sd}});
 const SNN=70,snP=new Float32Array(SNN*3),snV=new Float32Array(SNN*3),snL=new Float32Array(SNN).fill(0);
 for(let i=0;i<SNN;i++)snP[i*3+1]=-10;
@@ -743,6 +742,107 @@ function snowTick(dt,open){
   snGeo.attributes.position.needsUpdate=true;
   const dm=drift.material;dm.opacity=Math.max(0,Math.min(.55,dm.opacity+(open?dt*.12:-dt*.015)))}
 const endLight=new THREE.PointLight(0x5f7fb0,0,6);endLight.position.set(0,1.8,CZ1-.8);sc.add(endLight);
+// ===== ŚNIEG ZA DRZWIAMI: realistyczny zewnętrzny krajobraz =====
+const OUT=new THREE.Group();OUT.visible=false;sc.add(OUT);
+const oTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(235,243,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+snPts.material.map=oTex;snPts.material.size=.1;snPts.material.needsUpdate=true;
+const sgT=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#b9c6da';x.fillRect(0,0,512,512);
+ for(let i=0;i<260;i++){const px=Math.random()*512,py=Math.random()*512,r=20+Math.random()*60,l=Math.random()<.5,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,l?'rgba(235,242,255,.35)':'rgba(120,138,170,.3)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
+ for(let i=0;i<2500;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;x.fillRect(Math.random()*512,Math.random()*512,1.5,1.5)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);t.anisotropy=4;return t})();
+const snowM=new THREE.MeshStandardMaterial({map:sgT,color:0xdde8f8,emissive:0x0e1522,roughness:.95});
+const oGnd=new THREE.Mesh(new THREE.PlaneGeometry(40,40),snowM);oGnd.rotation.x=-Math.PI/2;oGnd.position.set(0,0,CZ1+.2+20);OUT.add(oGnd);
+[[-1.9,1.1,1.3,.45,.9],[1.9,.9,1.5,.5,1],[-3.4,2.6,2,.6,1.4],[3.6,2.2,2.2,.55,1.3],[-.9,3.8,1.1,.25,.8],[.8,5,1.6,.35,1]].forEach(([x,z,w,h,d])=>{
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,14,9),snowM);m.scale.set(w,h,d);m.position.set(x,0,CZ1+.2+z);OUT.add(m)});
+{const bark=mat(0x1a120a),pine=mat(0x0b1a14),cap=new THREE.MeshStandardMaterial({color:0xcfd9e8,emissive:0x0e1522,roughness:1});
+ for(let i=0;i<16;i++){const g=new THREE.Group(),s=.8+Math.random()*.9,sd=Math.random()<.5?-1:1;
+  const yd=Math.random()<.4;g.position.set(sd*(3.9+Math.random()*4.6),0,yd?CZ1+2.5+Math.random()*3.6:CZ1+12.9+Math.random()*3.2);
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.8,6),bark);tr.position.y=.4;g.add(tr);
+  for(let k=0;k<3;k++){const r=.95-k*.26,y=.8+k*.7;const co=new THREE.Mesh(new THREE.ConeGeometry(r,1.2,8),pine);co.position.y=y+.5;g.add(co);
+   const sn=new THREE.Mesh(new THREE.ConeGeometry(r*.78,.55,8),cap);sn.position.y=y+.9;g.add(sn)}
+  g.scale.setScalar(s*1.4);OUT.add(g)}}
+const spillT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,200,130,.9)');g.addColorStop(1,'rgba(255,200,130,0)');x.fillStyle=g;x.fillRect(0,0,64,128);return new THREE.CanvasTexture(c)})();
+const spill=new THREE.Mesh(new THREE.PlaneGeometry(2.2,5),new THREE.MeshBasicMaterial({map:spillT,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+spill.rotation.x=-Math.PI/2;spill.position.set(0,.02,CZ1+.2+2.5);OUT.add(spill);
+const ON=450,oP=new Float32Array(ON*3),oS=new Float32Array(ON*2);
+for(let i=0;i<ON;i++){oP[i*3]=(Math.random()-.5)*16;oP[i*3+1]=Math.random()*6;oP[i*3+2]=CZ1+.2+Math.random()*14;oS[i*2]=.5+Math.random();oS[i*2+1]=Math.random()*6.28}
+const oG=new THREE.BufferGeometry();oG.setAttribute('position',new THREE.BufferAttribute(oP,3));
+const oPts=new THREE.Points(oG,new THREE.PointsMaterial({map:oTex,color:0xffffff,size:.09,transparent:true,opacity:.9,depthWrite:false}));oPts.frustumCulled=false;OUT.add(oPts);
+// ===== ŚWIAT ZA DRZWIAMI: ganek, ścieżka, płot, droga, samochód, domy =====
+const porchL=new THREE.PointLight(0xffb468,0,7.5),postL=new THREE.PointLight(0xffc27a,0,11),fogC=new THREE.Color(),cN=new THREE.Color(BG_NORMAL),cS=new THREE.Color(0x0c1622);
+{const E=CZ1+.2,SN=0xe4ecf8,SE=0x0e1522,
+ MB=(w,h,d,c,x,y,z,p=OUT,e)=>box(w,h,d,c,x,y,z,p,e),
+ cvT=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)},
+ halo=(x,y,z,s)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:oTex,color:0xffc880,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));sp.position.set(x,y,z);sp.scale.set(s,s,1);OUT.add(sp);return sp},
+ glow=(x,y,z,r)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),new THREE.MeshBasicMaterial({color:0xffd9a0}));m.position.set(x,y,z);OUT.add(m)};
+ porchL.position.set(.9,2.3,E+1.5);postL.position.set(2.8,3.1,E+4.3);sc.add(porchL,postL);
+ // fasada hotelu po obu stronach drzwi + okna + szyld
+ box(3.4,3,.2,WC,0,4.55,CZ1+.1,OUT);
+ [-1,1].forEach(s=>{box(4.6,6,.2,WC,s*4,3,CZ1+.1,OUT);
+  [3.2,5.2].forEach(x=>[1.7,4.6].forEach(y=>{MB(.95,1.25,.06,0x1a120a,s*x,y,E+.01);
+   const w=new THREE.Mesh(new THREE.PlaneGeometry(.8,1.1),new THREE.MeshBasicMaterial({color:y>3?0x8a6430:0x1c2a3c}));w.position.set(s*x,y,E+.045);OUT.add(w)}))});
+ MB(14,.3,.6,SN,0,6.12,E+.1,OUT,SE);
+ {const t=cvT(256,64,(x,w,h)=>{x.fillStyle='#2a1a0c';x.fillRect(0,0,w,h);x.strokeStyle='#b8923a';x.lineWidth=3;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#d8b86a';x.font='bold 30px Georgia';x.textAlign='center';x.textBaseline='middle';x.fillText('HOTEL WOŁGA',w/2,h/2+2)});
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:t}));s.position.set(0,3.7,E+.03);OUT.add(s)}
+ // ganek: podłoga, słupy, zaśnieżony dach, ławka, latarnia
+ MB(3.6,.1,2.6,0x3b2815,0,-.04,E+1.1);
+ MB(1.0,.05,.7,SN,-1.2,.04,E+2.0,OUT,SE);MB(.8,.05,.6,SN,1.3,.04,E+2.1,OUT,SE);
+ [-1.7,1.7].forEach(x=>MB(.14,2.7,.14,0x2a1a0c,x,1.35,E+2.3));
+ MB(3.9,.1,2.8,0x2a1d12,0,2.72,E+1.2);MB(4.0,.16,2.9,SN,0,2.85,E+1.2,OUT,SE);
+ MB(1.2,.06,.4,0x4a3320,-1.1,.5,E+.45);[-1.6,-.6].forEach(x=>MB(.06,.5,.06,0x2a1a0c,x,.25,E+.45));MB(1.2,.04,.42,SN,-1.1,.55,E+.45,OUT,SE);
+ MB(.02,.3,.02,0x111111,.9,2.55,E+1.5);glow(.9,2.35,E+1.5,.07);halo(.9,2.35,E+1.5,1.5);
+ // latarnia na słupie
+ {const p=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,3.2,8),mat(0x15130f));p.position.set(2.8,1.6,E+4.3);OUT.add(p);
+  MB(.34,.05,.34,0x15130f,2.8,3.22,E+4.3);glow(2.8,3.08,E+4.3,.09);halo(2.8,3.08,E+4.3,2.2)}
+ // wydeptana ścieżka
+ const ptx=cvT(64,256,(x,w,h)=>{x.fillStyle='#a9b8d0';x.fillRect(0,0,w,h);const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(60,72,96,0)');g.addColorStop(.5,'rgba(60,72,96,.75)');g.addColorStop(1,'rgba(60,72,96,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<34;i++){x.fillStyle='rgba(30,38,56,.45)';x.beginPath();x.ellipse(w/2+(i%2?-9:9)+(Math.random()-.5)*6,i*7.5+4,4,7,0,0,7);x.fill()}});
+ const path=new THREE.Mesh(new THREE.PlaneGeometry(1.7,8),new THREE.MeshStandardMaterial({map:ptx,roughness:1,emissive:0x0a101a}));path.rotation.x=-Math.PI/2;path.position.set(0,.008,E+6.6);OUT.add(path);
+ // płot z furtką
+ const fz=E+6.4;
+ for(let x=-8.1;x<=8.2;x+=1.35){if(Math.abs(x)<1.1)continue;const m=MB(.1,1.0,.1,0x2a1c10,x,.5,fz);m.rotation.z=(Math.random()-.5)*.1;MB(.14,.05,.14,SN,x,1.02,fz,OUT,SE)}
+ [-1,1].forEach(s=>{[.45,.8].forEach(y=>MB(7.1,.06,.05,0x2a1c10,s*4.65,y,fz));MB(7.1,.05,.09,SN,s*4.65,.84,fz,OUT,SE)});
+ [-.95,.95].forEach(x=>{MB(.18,1.3,.18,0x2a1c10,x,.65,fz);MB(.22,.06,.22,SN,x,1.33,fz,OUT,SE)});
+ // droga z koleinami i zaspami po bokach
+ const rtx=cvT(512,64,(x,w,h)=>{x.fillStyle='#8fa0ba';x.fillRect(0,0,w,h);x.fillStyle='#46506a';x.fillRect(0,10,w,44);
+  x.fillStyle='#2a3144';x.fillRect(0,17,w,7);x.fillRect(0,40,w,7);x.fillStyle='#7d8ca8';x.fillRect(0,28,w,8);
+  for(let i=0;i<1400;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'20,24,34'},${Math.random()*.25})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1)}});
+ rtx.wrapS=rtx.wrapT=THREE.RepeatWrapping;rtx.repeat.set(4,1);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(40,3.8),new THREE.MeshStandardMaterial({map:rtx,roughness:1,emissive:0x0a0f18}));road.rotation.x=-Math.PI/2;road.position.set(0,.012,E+9.6);OUT.add(road);
+ MB(40,.3,.7,SN,0,.12,E+7.35,OUT,SE);MB(40,.3,.7,SN,0,.12,E+11.85,OUT,SE);
+ // zasypany śniegiem samochód przy drodze
+ {const Gr=new THREE.Group();Gr.position.set(-3.8,0,E+9.7);Gr.rotation.y=.05;OUT.add(Gr);
+  const B=(w,h,d,c,x,y,z,e)=>box(w,h,d,c,x,y,z,Gr,e);
+  B(3.8,.75,1.65,0x2f3d2c,0,.72,0);B(2.0,.7,1.55,0x2f3d2c,-.25,1.42,0);B(1.7,.36,1.6,0x0a1018,-.25,1.46,0);
+  B(2.1,.14,1.6,SN,-.25,1.82,0,SE);B(1.3,.1,1.6,SN,1.0,1.12,0,SE);B(1.0,.1,1.62,SN,-1.35,1.12,0,SE);
+  [[-1.25,.82],[1.25,.82],[-1.25,-.82],[1.25,-.82]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.26,14),mat(0x0a0a0a));w.rotation.x=Math.PI/2;w.position.set(x,.36,z);Gr.add(w)});
+  [[1.91,.55],[1.91,-.55]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0x6a5f3a}));l.position.set(x,.75,z);Gr.add(l)})}
+ // domy w oddali ze świecącymi oknami (okna bez mgły, widać je z lobby przez drzwi)
+ const house=(x,z,w,d,h,rh,wins)=>{const Gh=new THREE.Group();Gh.position.set(x,0,z);OUT.add(Gh);
+  const Bx=(a,b,c2,col,px,py,pz,e)=>box(a,b,c2,col,px,py,pz,Gh,e);
+  Bx(w,h,d,0x3a2a1e,0,h/2,0);
+  const hz=d/2+.25,an=Math.atan(rh/hz),L=Math.hypot(hz,rh);
+  [-1,1].forEach(s=>{const r=Bx(w+.5,.14,L,SN,0,h+rh/2+.05,s*hz/2,SE);r.rotation.x=s*an});
+  const sh=new THREE.Shape();sh.moveTo(-d/2,0);sh.lineTo(d/2,0);sh.lineTo(0,rh);
+  [-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0x3a2a1e,roughness:1,side:THREE.DoubleSide}));t.rotation.y=s*Math.PI/2;t.position.set(s*w/2,h,0);Gh.add(t)});
+  Bx(.5,1.3,.5,0x2a2018,w*.25,h+rh*.8,-d*.05);Bx(.6,.1,.6,SN,w*.25,h+rh*.8+.7,-d*.05,SE);
+  wins.forEach(wx=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.8),new THREE.MeshBasicMaterial({color:0xffbf5a,fog:false}));m.position.set(wx,h*.55,-d/2-.02);m.rotation.y=Math.PI;Gh.add(m);
+   halo(x+wx,h*.55,z-d/2-.15,1.8)})};
+ house(.3,E+19,6,4.5,2.8,1.4,[-1.5,1.5]);house(-10,E+16,4.6,3.8,2.5,1.2,[0]);house(11,E+17.5,5,4,2.6,1.3,[-1,1]);
+}
+let oT=0;
+function outSnowTick(dt,a){
+ const k=Math.min(1,a/1.75);OUT.visible=a>.02;porchL.intensity=OUT.visible?1.1*k:0;postL.intensity=OUT.visible?1.3*k:0;
+ if(!rmActive){sc.fog.far=13+25*k;fogC.copy(cN).lerp(cS,k);sc.background.copy(fogC);sc.fog.color.copy(fogC)}
+ if(!OUT.visible)return;oT+=dt;
+ const gust=Math.max(0,Math.sin(oT*.5)*.8+Math.sin(oT*1.3)*.5+.4),wz=-(.7+gust*2.2),wx=Math.sin(oT*.23)*.6;
+ for(let i=0;i<ON;i++){const j=i*3,v=oS[i*2];
+  oP[j]+=(wx+Math.sin(oT*1.7+oS[i*2+1])*.25)*dt;oP[j+1]-=v*dt;oP[j+2]+=wz*(.6+v*.4)*dt;
+  if(oP[j+2]<CZ1+.2){oP[j+2]=CZ1+14;oP[j+1]=Math.random()*6;oP[j]=(Math.random()-.5)*16}
+  else if(oP[j+1]<0){oP[j+1]=6;oP[j+2]=CZ1+.2+Math.random()*14;oP[j]=(Math.random()-.5)*16}
+  else if(Math.abs(oP[j])>9)oP[j]=-Math.sign(oP[j])*8.5}
+ oG.attributes.position.needsUpdate=true;
+ spill.material.opacity=.35*Math.min(1,a/1.75)}
 function dvSnd(open,wind){if(!snd||!AC)return;tone(open?95:70,open?.5:.25,'sawtooth',.03,open?140:50);noiseSweep(open?300:700,open?800:200,open?.6:.25,.04,'bandpass');if(wind&&open)noiseSweep(600,1600,1.6,.045,'bandpass')}
 function exitRoute(g,allow){
   if(!allow)return {r:[{x:0,z:13.2},{x:0,z:CZ1+.4}],k:-1};
@@ -752,7 +852,7 @@ function corrDoorTick(dt){
   const f=A.fig,live=f&&A.ph!=='gone'&&A.ph!=='idle',k=Math.min(1,dt*5);
   const eo=!!(live&&f.position.z>10.2&&(A.ph=='in'||A.rd===-1));
   endD.a+=((eo?1.75:0)-endD.a)*k;if(eo!==endD.was){endD.was=eo;dvSnd(eo,true)}
-  endL.forEach(l=>l.g.rotation.y=l.sd*endD.a);snowTick(dt,endD.a>.6);endLight.intensity=.3*Math.min(1,endD.a/1.75);
+  endL.forEach(l=>l.g.rotation.y=l.sd*endD.a);snowTick(dt,endD.a>.6);outSnowTick(dt,endD.a);endLight.intensity=.3*Math.min(1,endD.a/1.75);
   dLv.forEach(l=>{const o=!!(live&&A.ph=='out'&&A.rd===l.k&&Math.abs(f.position.z-l.z)<1.3);
     l.a+=((o?1.7:0)-l.a)*k;if(o!==l.was){l.was=o;dvSnd(o,false)}l.g.rotation.y=-l.sd*l.a})}
 
